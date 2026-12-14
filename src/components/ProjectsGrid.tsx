@@ -1,8 +1,8 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowUpRight, X, Ticket, Robot, AppWindow, CursorClick, ChartBar, FileText, Table } from '@/components/slab'
+import { ArrowUpRight, X, Ticket, Robot, AppWindow, Basket, CursorClick, ChartBar, FileText, Table } from '@/components/slab'
 import { FlowIcon, PlanIcon } from './ProjectIcons'
-import { WebAppsPanel, PlanPanel, TicketingPanel, FrameworkPanel, WorkflowPanel, BarrelPanel, AppScriptWindow, WritingWindow } from './ProjectPanels'
+import { WebAppsPanel, PlanPanel, TicketingPanel, FrameworkPanel, LaundromatPanel, WorkflowPanel, BarrelPanel, AppScriptWindow, WritingWindow } from './ProjectPanels'
 import { DASHBOARDS } from '@/data/dataviz'
 import { WRITING } from '@/data/writing'
 import { APPSCRIPT } from '@/data/appscript'
@@ -57,6 +57,7 @@ const DOC_SHOTS = WRITING.map((w) => w.shots[0].src)
 const BUILDS: Project[] = [
   { id: 'ticketing', cat: 'ai', index: '03', kicker: 'n8n · AI Automation', title: 'Daily Information Assistant', desc: 'A modular Telegram assistant combining AI intent routing, weather, news feeds, and Google Sheets finance.', Icon: () => <Ticket size={20} weight="duotone" />, logos: ['/icons/ai/n8n.svg', '/icons/ai/telegram.svg'], eyebrow: 'Featured build', Section: TicketingPanel, Preview: () => null },
   { id: 'framework', cat: 'ai', index: '04', kicker: 'n8n · LLM Grounding', title: 'AI-Driven Portfolio Chatbot', desc: 'A grounded portfolio assistant with modular resume context, full QA logging, and human escalation fallback.', Icon: () => <Robot size={20} weight="duotone" />, logos: ['/icons/ai/n8n.svg', '/icons/googleworkspace.svg'], eyebrow: 'Featured build', Section: FrameworkPanel, Preview: () => null },
+  { id: 'laundromat', cat: 'work', index: '05', kicker: 'Web App', title: 'Laundromat Management System', desc: 'Management software for owner-run laundromats: tickets, machines and payments on one screen, and the till and busy hours for the owner.', Icon: () => <Basket size={20} weight="duotone" />, eyebrow: 'Web app', Section: LaundromatPanel, Preview: () => null },
   { id: 'workflows', cat: 'work', index: '05', kicker: 'React · Web Apps', title: 'Web Apps', desc: 'Small web apps built end to end, from a self-reflection hub to a guided troubleshooting form.', Icon: () => <AppWindow size={20} weight="duotone" />, eyebrow: 'Web apps', Section: WebAppsPanel, Preview: () => null },
 ]
 

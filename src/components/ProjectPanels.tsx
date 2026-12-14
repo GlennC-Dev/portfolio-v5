@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Ticket, Robot, FlowArrow, ArrowLeft, type Icon } from '@/components/slab'
+import { Ticket, Robot, FlowArrow, Basket, ArrowLeft, type Icon } from '@/components/slab'
 import { lazy, Suspense } from 'react'
 import AIStackGrid from './AIStackGrid'
 import { WritingSection } from './WritingSection'
@@ -180,11 +180,12 @@ export function PlanPanel() {
 
 /** `src` is a local page framed in the panel; `path` is what the fake
  *  address bar shows. Point these at your own pages. */
-type Build = { id: string; label: string; src: string; path: string; Icon: Icon }
+type Build = { id: string; label: string; src: string; path: string; Icon: Icon; externalLinksNewTab?: boolean }
 
 const BUILDS: Build[] = [
   { id: 'ticketing', label: 'Daily Information Assistant', src: '/projects/daily-information-assistant.html', path: '/projects/n8n-daily-information-assistant', Icon: Ticket },
   { id: 'framework', label: 'AI-Driven Portfolio Chatbot', src: '/projects/ai-portfolio-assistant.html', path: '/projects/ai-portfolio-assistant', Icon: Robot },
+  { id: 'laundromat', label: 'Laundromat Management System', src: '/projects/laundromat/index.html', path: '/projects/laundromat', Icon: Basket, externalLinksNewTab: true },
   { id: 'workflow', label: 'Completion Rate case study', src: '/projects/completion-rate-case-study.html', path: '/projects/completion-rate-case-study', Icon: FlowArrow },
 ]
 
@@ -193,13 +194,14 @@ function BuildPanel({ build }: { build: Build }) {
   return (
     <div className="ppanel ppanel--frame">
       <FrameBar host="topgitconsulting.tech" path={build.path} />
-      <LiveFrame src={build.src} title={build.label} />
+      <LiveFrame src={build.src} title={build.label} externalLinksNewTab={build.externalLinksNewTab} />
     </div>
   )
 }
 export const TicketingPanel = () => <BuildPanel build={BUILDS[0]} />
 export const FrameworkPanel = () => <BuildPanel build={BUILDS[1]} />
-export const WorkflowPanel = () => <BuildPanel build={BUILDS[2]} />
+export const LaundromatPanel = () => <BuildPanel build={BUILDS[2]} />
+export const WorkflowPanel = () => <BuildPanel build={BUILDS[3]} />
 
 function FrameBar({ host, path }: { host: string; path: string }) {
   return (
@@ -221,7 +223,25 @@ function FrameBar({ host, path }: { host: string; path: string }) {
  *  main thread, so loading one mid-animation stalled the open by 100ms+. */
 const FRAME_DELAY_MS = 440
 
-function LiveFrame({ src, title }: { src: string; title: string }) {
+/** A framed page cannot send people to a site that refuses to be framed (GitHub
+ *  does), so when asked, links that leave this site open in a new tab instead.
+ *  Done from outside, on load, so the framed page itself stays untouched. */
+function openExternalLinksInNewTab(frame: HTMLIFrameElement) {
+  try {
+    const doc = frame.contentDocument
+    if (!doc) return
+    doc.querySelectorAll<HTMLAnchorElement>('a[href^="http"]').forEach((a) => {
+      if (a.origin !== window.location.origin) {
+        a.target = '_blank'
+        a.rel = 'noopener noreferrer'
+      }
+    })
+  } catch {
+    /* cross-origin frame: nothing to do */
+  }
+}
+
+function LiveFrame({ src, title, externalLinksNewTab = false }: { src: string; title: string; externalLinksNewTab?: boolean }) {
   const [ready, setReady] = useState(false)
   const [mounted, setMounted] = useState(false)
   useEffect(() => {
@@ -236,7 +256,10 @@ function LiveFrame({ src, title }: { src: string; title: string }) {
         src={src}
         title={title}
         loading="eager"
-        onLoad={() => setReady(true)}
+        onLoad={(e) => {
+          if (externalLinksNewTab) openExternalLinksInNewTab(e.currentTarget)
+          setReady(true)
+        }}
         data-ready={ready ? 'true' : 'false'}
       />}
     </div>
