@@ -1,3 +1,4 @@
+/* UNUSED-MARK (Dec 21): not shown on any page. Kept only until the next cleanup pass, then delete. Find all with: grep -rn "UNUSED-MARK" src */
 /**
  * The systems tree shown in the Projects "systems" pop-up (and as chips on
  * Home and in the Projects bento card).

@@ -99,6 +99,7 @@ export function BarrelPanel() {
   )
 }
 
+/** UNUSED-MARK (Dec 21): not shown on any page. Kept only until the next cleanup pass, then delete. Find all with: grep -rn "UNUSED-MARK" src (AIWindow) */
 /** The systems as a logo-first grid, in a scrolling window. */
 export function AIWindow() {
   return (
