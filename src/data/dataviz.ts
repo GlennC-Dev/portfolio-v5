@@ -15,15 +15,17 @@
  *   3. Make its barrel thumbnail:  python3 scripts/make-dataviz-thumbs.py
  *      (it also warns about files with no entry and entries with no file).
  *
- * TODO(Glenn): PER-DASHBOARD DESCRIPTIONS
- *   Every dashboard's `desc` below is still PLACEHOLDER_DESC. To write a real
+ * TODO(Glenn): PER-DASHBOARD DESCRIPTIONS (optional)
+ *   Every dashboard's `desc` below is still PLACEHOLDER_DESC, which is empty,
+ *   so the pop-up shows no line for it. To write a real
  *   one, replace `PLACEHOLDER_DESC` on that dashboard's line with your own
  *   text in quotes. One or two sentences about what THIS dashboard shows
  *   (the workbook paragraph above it already covers the whole workbook).
  *   Set it to '' to hide the line in the pop-up entirely.
  */
 
-export const PLACEHOLDER_DESC = 'PLACEHOLDER - tell me what to put here: what this dashboard shows.'
+/** Empty on purpose: the pop-up hides the line until a real description is written. */
+export const PLACEHOLDER_DESC = ''
 
 /** Host shown in the pop-up's fake URL strip (carried over from v4). */
 export const FAKE_HOST = 'topgitconsulting.tech'
