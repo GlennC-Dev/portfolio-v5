@@ -14,7 +14,7 @@ import {
   ArrowsClockwise,
   Certificate,
 } from '@/components/slab'
-import { aiStack, type StackNode } from '@/data/ai-stack'
+import { HOME_BUILD_ROWS } from '@/data/home-builds'
 import { profile } from '@/data/profile'
 import { isHiddenView } from '@/data/hiddenViews'
 import { CAPABILITIES } from '@/data/capabilities'
@@ -55,11 +55,6 @@ const CLIENTS = [
 // Three photos of you, fanned. Small copies are fine - the fan shows them under 100px.
 const PHOTOS = [profile.avatarSrc, '/avatar.svg?2', '/avatar.svg?3']
 
-/** The AI systems as a flat list: every leaf of the Projects tree, in order. */
-const leaves = (n: StackNode): StackNode[] =>
-  n.children?.length ? n.children.flatMap(leaves) : [n]
-const AI_BUILDS = leaves(aiStack)
-
 function CardHead({
   Icon,
   title,
@@ -85,8 +80,7 @@ function CardHead({
 
 export default function HomeBento() {
   const showQuotes = !isHiddenView('/testimonials')
-  const half = Math.ceil(AI_BUILDS.length / 2)
-  const toolRows = [AI_BUILDS.slice(0, half), AI_BUILDS.slice(half)]
+  const toolRows = HOME_BUILD_ROWS
 
   return (
     <nav className={`bento${showQuotes ? '' : ' bento--no-quotes'}`} aria-label="Explore the portfolio">
@@ -116,7 +110,7 @@ export default function HomeBento() {
         </div>
       </Link>
 
-      {/* AI builds: the systems from the Projects tree, two chip rows
+      {/* AI builds: the project names from the Projects page, two chip rows
           scrolling against each other. */}
       <Link to="/projects" className="bento__card bento__card--ai">
         <CardHead Icon={Robot} title="AI Builds" desc="Automation projects, built for fun" />
@@ -125,7 +119,7 @@ export default function HomeBento() {
             <div key={r} className="bento__chip-row" data-dir={r ? 'right' : 'left'}>
               <div className="bento__chip-track">
                 {[...row, ...row].map((n, i) => (
-                  <span key={`${n.id}-${i}`} className="bento__chip" data-status={n.status}>
+                  <span key={`${n.name}-${i}`} className="bento__chip">
                     <n.Icon size={15} weight="duotone" />
                     {n.name}
                   </span>
