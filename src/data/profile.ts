@@ -56,9 +56,9 @@ export const profile: Profile = {
     { value: 'LSSGB', label: 'Certified' },
     { value: 'GMT+8', label: 'Manila' },
   ],
-  // The intro types this line, then flies it into the Home headline.
-  // Keep it short: two halves, 5-8 words total.
-  displayName: { line1: 'Automate the Build.', line2: 'Trust the Output.' },
+  // The intro writes this line, then flies it into the Home headline.
+  // It is the method, in order: four short words, split into two halves.
+  displayName: { line1: 'Probe. Map.', line2: 'Build. Automate.' },
   hero: {
     body: 'I design the systems that turn messy processes into pipelines — then make sure what comes out the other end is actually right.',
     portraitSrc: '/site-photos/avatar.png',

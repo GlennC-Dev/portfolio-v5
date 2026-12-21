@@ -1,7 +1,7 @@
 /* ============================================
-   BOOT SEQUENCE - "probe, build, automate"
+   BOOT SEQUENCE - "probe, map, build, automate"
 
-   A radial instrument probes, builds and automates, then resolves into the
+   One graph is probed, mapped, built and automated, then resolves into the
    headline, which rises word by word and flies onto the real `.home__title`,
    which the page then assembles around.
 
@@ -22,8 +22,39 @@
   inset: 0;
   z-index: 9000;
   pointer-events: none;
-  /* No backdrop: html.is-intro hides the page instead, so the contour shader
-     stays visible behind the whole sequence. */
+  /* No backdrop: html.is-intro hides the page instead, so the theme's own
+     ground (cream by default, dark if the visitor opted in) stays visible
+     behind the whole sequence. */
+
+  /* The graph's palette. Ink, ground and accent are site tokens, so they flip
+     with the theme; the rest are the intro's own and are redefined for dark
+     below. Green means "running" and is used nowhere else on the site. */
+  --b-ping: var(--orange);
+  --b-green: #1FB866;
+  --b-node: #FFFFFF;
+  --b-nodeline: color-mix(in srgb, var(--navy) 20%, transparent);
+  --b-icon: var(--plate-ink);
+  --b-edge: #8795B3;
+  --b-port: #6F80A3;
+  --b-chk: #FFFFFF;
+  --b-grid: color-mix(in srgb, var(--navy) 20%, transparent);
+  --b-fcline: color-mix(in srgb, var(--navy) 70%, transparent);
+  --b-fcfill: color-mix(in srgb, var(--navy) 4%, transparent);
+  --b-fcedge: color-mix(in srgb, var(--navy) 55%, transparent);
+  --b-sw-mid: color-mix(in srgb, var(--orange) 13%, transparent);
+  --b-sw-tip: color-mix(in srgb, var(--orange) 55%, transparent);
+}
+[data-theme='dark'] .boot {
+  --b-ping: var(--orange-ink);
+  --b-green: #34D27B;
+  --b-node: var(--plate);
+  --b-nodeline: transparent;
+  --b-edge: #8FA6CF;
+  --b-port: #8FA6CF;
+  --b-chk: #06210F;
+  --b-grid: color-mix(in srgb, var(--navy) 24%, transparent);
+  --b-sw-mid: color-mix(in srgb, var(--orange) 22%, transparent);
+  --b-sw-tip: rgba(143, 176, 255, 0.85);
 }
 
 .boot__title {
@@ -68,29 +99,83 @@
   will-change: transform;
 }
 
-/* ---------- The instrument ----------
-   A radial stage centred on the viewport: the SVG (rings, bars, nodes, the
-   pulse) with the three phase labels and a one-line caption under it. Colours
-   come from the site tokens, so it follows the theme. */
+/* ---------- The stage ----------
+   A dot grid the sweep reveals, the sweep itself, the graph (its viewBox is
+   fitted to its content, so it is centred by construction) and the four step
+   labels along the bottom. All positions and opacities are written per frame
+   by IntroOverlay; this is only the resting look. */
 .boot__stage {
   position: fixed;
   inset: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 2vh, 20px);
-  padding-bottom: 40px;
+  padding-bottom: 56px; /* room for the step labels */
 }
-.boot__radial {
-  width: min(66vmin, 520px);
-  height: min(66vmin, 520px);
+.boot__grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  clip-path: inset(0 100% 0 0);
+  background-image: radial-gradient(var(--b-grid) 1.2px, transparent 1.7px);
+  background-size: 28px 28px;
+}
+.boot__sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 160px;
+  margin-left: -160px; /* its right edge is the leading edge */
+  opacity: 0;
+  will-change: transform;
+  background: linear-gradient(90deg, transparent, var(--b-sw-mid) 80%, var(--b-sw-tip));
+}
+.boot__graph {
+  display: block;
+  width: min(92vw, 900px);
+  height: auto;
+  max-height: 70vh;
   overflow: visible;
+  font-family: var(--font-display);
 }
+
+/* The graph's parts. Only the look lives here; every transform and opacity is
+   written per frame. Scaling happens about each element's own origin, which the
+   builder places at the centre of its node. */
+.bg-pdot { fill: var(--b-ping); opacity: 0; }
+.bg-pring { fill: none; stroke: var(--b-ping); stroke-width: 1.6; opacity: 0; }
+
+.bg-fc { opacity: 0; }
+.bg-fc rect,
+.bg-fc polygon { fill: var(--b-fcfill); stroke: var(--b-fcline); stroke-width: 1.5; }
+.bg-fct { fill: var(--navy); font-weight: 500; }
+.bg-efc { fill: none; stroke: var(--b-fcedge); stroke-width: 1.4; }
+.bg-afc { fill: var(--b-fcedge); opacity: 0; }
+
+.bg-end { fill: none; stroke: var(--b-edge); stroke-width: 2; }
+.bg-and { fill: var(--b-edge); opacity: 0; }
+.bg-erun { fill: none; stroke: var(--b-green); stroke-width: 2.8; }
+
+.bg-body { fill: var(--b-node); stroke: var(--b-nodeline); stroke-width: 1.5; }
+.bg-ic { color: var(--b-icon); }
+.bg-ring { fill: none; stroke: var(--b-green); stroke-width: 3; opacity: 0; }
+.bg-halo { fill: var(--b-green); opacity: 0; }
+.bg-chk { opacity: 0; }
+.bg-chkc { fill: var(--b-green); }
+.bg-chkp { fill: none; stroke: var(--b-chk); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bg-ndt { fill: var(--navy); font-weight: 500; }
+.bg-port { fill: var(--cream); stroke: var(--b-port); stroke-width: 1.6; }
+
 .boot__steps {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(24px, env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
-  gap: clamp(14px, 4vw, 40px);
+  justify-content: center;
+  gap: clamp(12px, 3.6vw, 40px);
 }
 .boot__step {
   display: flex;
@@ -118,12 +203,10 @@
   color: var(--orange-ink, var(--orange));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orange) 50%, transparent);
 }
-.boot__caption {
-  height: 20px;
-  font-size: 14px;
-  letter-spacing: 0.005em;
-  text-align: center;
-  color: var(--muted);
+/* The last beat is the run: its pill goes green while it is current. */
+.boot__step[data-s='4'].on i { background: var(--b-green); color: var(--b-chk); }
+@media (max-width: 480px) {
+  .boot__step { font-size: 10.5px; gap: 6px; letter-spacing: 0.09em; }
 }
 
 /* ---------- What the intro holds back ----------

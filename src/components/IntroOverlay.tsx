@@ -2,51 +2,62 @@ import { useEffect, useRef, useState } from 'react'
 import { profile } from '@/data/profile'
 
 /**
- * IntroOverlay - "probe, build, automate".
+ * IntroOverlay - "probe, map, build, automate".
  *
- * A radial instrument that does what the work does, in three beats:
+ * One graph, refined four times. The same five spots hold a dot, then a
+ * flowchart box, then an n8n node, then a node that has run:
  *
- *   Probe     0.00-0.75  a radar sweep finds what is broken (orange = flagged)
- *   Build     0.75-1.50  one pulse leaves the hub and crosses the whole page.
- *                        The solid ring detects, including what nobody asked
- *                        for; the dashed ring 150ms behind fixes it. Bars grow
- *                        and spokes draw while it travels.
- *   Automate  1.50-2.10  the system runs one lap by itself
- *   Handoff   2.10-3.15  the instrument tightens away, the headline rises word
- *                        by word, then FLIES onto the real `.home__title` rect
- *                        at scale 1, and the page assembles around it
+ *   Probe     0.00-0.43  a sweep crosses the viewport. Where it passes a spot
+ *                        that will hold a step, a ping is detected (a dot, or a
+ *                        diamond for the decision)
+ *   Map       0.42-0.99  each detection becomes a flowchart shape; connectors
+ *                        draw between them
+ *   Build     0.99-1.55  the shapes become n8n-style nodes, connectors curve
+ *   Automate  1.55-2.58  a green run goes node to node; the branch that was
+ *                        not taken dims. Then a half-second hold, all lit
+ *   Handoff   2.58-3.58  the graph dissolves, the headline rises word by word,
+ *                        then FLIES onto the real `.home__title` rect at
+ *                        scale 1, and the page assembles around it
  *
  * Plays once per visit (sessionStorage), never for reduced motion, never off
- * the home route. There is deliberately no skip control: at ~3s nobody would
+ * the home route. There is deliberately no skip control: at ~3.5s nobody would
  * find it in time.
  *
- * The overlay paints no backdrop. `html.is-intro` (set at module load, before
- * React's first paint) hides the page instead, so the contour shader drifts
- * behind the whole sequence.
+ * The overlay paints no backdrop apart from the probe's dot grid. `html.is-intro`
+ * (set at module load, before React's first paint) hides the page instead, so
+ * the theme's own ground stays underneath: cream by default, dark if the visitor
+ * opted in. Every colour is a site token (see boot.css).
+ *
+ * Phones and narrow windows get a top-down flow, wide screens a left-to-right
+ * one; the SVG's viewBox is fitted to the real extents, so it is centred by
+ * construction in both.
  *
  * Everything is a pure function of elapsed time, driven by one rAF loop, and
  * only transform / opacity / stroke-dashoffset change.
  */
 
 const T = {
-  probeEnd: 750,
-  buildEnd: 1500,
-  wordsStart: 2100,
-  flyStart: 2600,
-  flyEnd: 3150,
-  pageStart: 2900, // the rest of the page is handed back here
+  sweep: 434, //     the sweep crosses the viewport
+  map: 420, //       flowchart shapes begin
+  build: 990, //     shapes become nodes
+  auto: 1550, //     the green run
+  words: 2580, //    0.5s after the run starts finishing, with every node lit: the headline rises
+  flyStart: 3030,
+  flyEnd: 3580,
+  pageStart: 3330, // the rest of the page is handed back here
 }
 
-const PULSE = { start: 780, dur: 620, trail: 150 }
-const SEEN_KEY = 'intro-seen'
-const WARN = '#FF7A1A'
+// Stagger tables, in ms from the start of their beat. Index = node (or edge).
+const FC_IN = [0, 112, 223, 347, 347] //       map: shape appears
+const FC_OUT = [0, 25, 50, 74, 74] //          build: shape steps aside for the node
+const FC_EDGE = [62, 174, 285, 285] //         map: connector draws
+const ND_IN = [12, 43, 74, 105, 105] //        build: node appears
+const ND_EDGE = [155, 205, 254, 254] //        build: curved connector draws
+const RUN_NODE = [0, 112, 223, 353, 279] //    automate: node runs
+const RUN_EDGE = [37, 149, 260] //             automate: green connector
+const RUN_DUR = [74, 74, 93]
 
-const PHASES = ['Probe', 'Build', 'Automate'] as const
-const CAPTIONS = [
-  'Scanning for what is broken.',
-  'Building it, and catching what nobody asked for.',
-  'Letting it run on its own.',
-] as const
+const SEEN_KEY = 'intro-seen'
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a))
@@ -56,18 +67,35 @@ const easeOutBack = (x: number) => {
   return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2)
 }
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
-const invEaseOut = (y: number) => 1 - Math.pow(1 - clamp(y), 1 / 3)
 const lerp = (a: number, b: number, x: number) => a + (b - a) * x
-const frac = (x: number) => x - Math.floor(x)
-const pol = (deg: number, r: number): [number, number] => {
-  const a = (deg * Math.PI) / 180
-  return [r * Math.sin(a), -r * Math.cos(a)]
+
+// CSS-style cubic-bezier, solved by bisection. The sweep uses one so that the
+// pings can be timed to the exact moment its leading edge crosses each node.
+const cubicBezier = (x1: number, y1: number, x2: number, y2: number) => {
+  const at = (s: number, p1: number, p2: number) =>
+    3 * (1 - s) * (1 - s) * s * p1 + 3 * (1 - s) * s * s * p2 + s * s * s
+  return (x: number) => {
+    let lo = 0
+    let hi = 1
+    for (let n = 0; n < 32; n++) {
+      const m = (lo + hi) / 2
+      if (at(m, x1, x2) < x) lo = m
+      else hi = m
+    }
+    return at((lo + hi) / 2, y1, y2)
+  }
 }
-const hexRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
-const mix = (c1: string, c2: string, x: number) => {
-  const a = hexRgb(c1)
-  const b = hexRgb(c2)
-  return `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], x))).join(',')})`
+const sweepEase = cubicBezier(0.45, 0, 0.25, 1)
+// Inverse: the time fraction at which the sweep has covered fraction p of the width.
+const sweepTimeAt = (p: number) => {
+  let lo = 0
+  let hi = 1
+  for (let n = 0; n < 32; n++) {
+    const m = (lo + hi) / 2
+    if (sweepEase(m) < p) lo = m
+    else hi = m
+  }
+  return (lo + hi) / 2
 }
 
 const NS = 'http://www.w3.org/2000/svg'
@@ -80,6 +108,56 @@ const svgEl = <K extends keyof SVGElementTagNameMap>(
   for (const k in attrs) n.setAttribute(k, String(attrs[k]))
   parent?.appendChild(n)
   return n
+}
+
+// Rounded rectangle with a radius per corner (top-left, top-right, bottom-right, bottom-left).
+const rr = (x: number, y: number, w: number, h: number, tl: number, tr: number, br: number, bl: number) =>
+  `M${x + tl},${y}H${x + w - tr}A${tr},${tr} 0 0 1 ${x + w},${y + tr}V${y + h - br}A${br},${br} 0 0 1 ${x + w - br},${y + h}H${x + bl}A${bl},${bl} 0 0 1 ${x},${y + h - bl}V${y + tl}A${tl},${tl} 0 0 1 ${x + tl},${y}Z`
+
+const IA = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+const ICONS = {
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/>',
+  db: `<g ${IA}><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6.5c0 1.7 3.6 3 8 3s8-1.3 8-3V5.5M4 12v6.5c0 1.7 3.6 3 8 3s8-1.3 8-3V12"/></g>`,
+  if: `<g ${IA}><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M6 7.5v9M18 11.5c0 3.5-3 4.5-6 4.5H8.5"/></g>`,
+  send: `<g ${IA}><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></g>`,
+  file: `<g ${IA}><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></g>`,
+} as const
+
+type Def = {
+  label: string
+  fc: string
+  shape: 'stad' | 'rect' | 'dia'
+  icon: keyof typeof ICONS
+  trigger?: boolean
+  skip?: boolean
+}
+const DEFS: Def[] = [
+  { label: 'Schedule', fc: 'Start', shape: 'stad', icon: 'bolt', trigger: true },
+  { label: 'Get data', fc: 'Get data', shape: 'rect', icon: 'db' },
+  { label: 'Check', fc: 'OK?', shape: 'dia', icon: 'if' },
+  { label: 'Send report', fc: 'Send', shape: 'rect', icon: 'send' },
+  { label: 'Log issue', fc: 'Log', shape: 'rect', icon: 'file', skip: true },
+]
+const EDGES: [number, number, ('t' | 'f')?][] = [[0, 1], [1, 2], [2, 3, 't'], [2, 4, 'f']]
+const PHASES = ['Probe', 'Map', 'Build', 'Automate'] as const
+
+// Phones and narrow windows: a top-down staircase with bigger nodes.
+// Everything else: one wide row.
+const layout = () => {
+  const portrait = window.innerWidth < 760 || window.innerHeight > window.innerWidth * 0.95
+  return portrait
+    ? {
+        portrait,
+        u: 68,
+        fwK: 0.72,
+        nodes: [{ x: 180, y: 50 }, { x: 180, y: 170 }, { x: 180, y: 290 }, { x: 90, y: 430 }, { x: 270, y: 430 }],
+      }
+    : {
+        portrait,
+        u: 64,
+        fwK: 0.72,
+        nodes: [{ x: 100, y: 200 }, { x: 270, y: 200 }, { x: 440, y: 200 }, { x: 650, y: 110 }, { x: 650, y: 290 }],
+      }
 }
 
 const WORDS = `${profile.displayName.line1} ${profile.displayName.line2}`.split(' ')
@@ -116,9 +194,10 @@ const releaseHead = () => document.documentElement.classList.remove('is-intro-he
 export default function IntroOverlay() {
   const [gone, setGone] = useState(!shouldRun)
   const stageRef = useRef<HTMLDivElement>(null)
+  const gridRef = useRef<HTMLDivElement>(null)
+  const sweepRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const stepsRef = useRef<HTMLDivElement>(null)
-  const captionRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -133,11 +212,12 @@ export default function IntroOverlay() {
     document.documentElement.classList.add('is-intro', 'is-intro-head')
 
     const stage = stageRef.current
+    const grid = gridRef.current
+    const sweep = sweepRef.current
     const svg = svgRef.current
     const stepsWrap = stepsRef.current
-    const caption = captionRef.current
     const title = titleRef.current
-    if (!stage || !svg || !stepsWrap || !caption || !title) {
+    if (!stage || !grid || !sweep || !svg || !stepsWrap || !title) {
       release()
       releaseHead()
       setGone(true)
@@ -150,14 +230,6 @@ export default function IntroOverlay() {
     const run = async () => {
       if (document.fonts?.ready) await document.fonts.ready
       if (cancelled) return
-
-      const css = getComputedStyle(document.documentElement)
-      const hexVar = (name: string, fallback: string) => {
-        const v = css.getPropertyValue(name).trim()
-        return /^#[0-9a-f]{6}$/i.test(v) ? v : fallback
-      }
-      const NAVY = hexVar('--navy', '#0B1E3F')
-      const BLUE = hexVar('--orange', '#1A62FF') // the site's accent token
 
       /* ---------------- headline: same machinery as before ---------------- */
       const target = document.querySelector<HTMLElement>('.home__title')
@@ -186,234 +258,235 @@ export default function IntroOverlay() {
       const sy = (window.innerHeight - height * s0) / 2 - 10
       title.style.opacity = '1'
 
-      /* ---------------- the radial ---------------- */
+      /* ---------------- the graph ---------------- */
+      const L = layout()
+      const { u, nodes, portrait, fwK } = L
+      const V = portrait // top-down flow: ports top and bottom
+      const fw = u * fwK
+      const fh = u * 0.36
+      const dh = u * 0.56
+      const h = u / 2
+      const rad = u * 0.19
+      const labelDy = h + (portrait ? 15 : 20)
+      const hh = (i: number) => (i === 2 ? dh : fh)
+
+      // Fit the viewBox to the real extents so the graph is centred whatever the layout.
+      let x0 = 1e9
+      let x1 = -1e9
+      let y0 = 1e9
+      let y1 = -1e9
+      nodes.forEach((P, i) => {
+        x0 = Math.min(x0, P.x - fw)
+        x1 = Math.max(x1, P.x + fw)
+        if (V && i < 3) x1 = Math.max(x1, P.x + h + 10 + 56) // label sits to the right of the node
+        y0 = Math.min(y0, P.y - Math.max(h, hh(i)))
+        y1 = Math.max(y1, !V || i > 2 ? P.y + labelDy + 5 : P.y + Math.max(h, hh(i)))
+      })
+      const pad = portrait ? 16 : 28
       svg.replaceChildren()
-      const root = svgEl('g', {}, svg)
-      const track = svgEl('circle', { r: 202, fill: 'none', stroke: NAVY, 'stroke-opacity': 0.07, 'stroke-width': 2 }, root)
-      const sys = svgEl('g', {}, root)
+      svg.setAttribute('viewBox', `${x0 - pad} ${y0 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`)
 
-      const rings = [70, 130, 190].map((r) =>
-        svgEl('circle', { r, fill: 'none', stroke: NAVY, 'stroke-opacity': 0.11, 'stroke-width': 1.25 }, sys),
-      )
-      const cross = [0, 90].map((a) => {
-        const [x, y] = pol(a, 196)
-        return svgEl('line', { x1: -x, y1: -y, x2: x, y2: y, stroke: NAVY, 'stroke-opacity': 0.07, 'stroke-width': 1 }, sys)
+      const gE = svgEl('g', {}, svg)
+      const gN = svgEl('g', {}, svg)
+      const gP = svgEl('g', {}, svg)
+      const ups: ((t: number) => void)[] = []
+      const tri = (x: number, y: number) =>
+        V ? `${x},${y} ${x - 4.5},${y - 7} ${x + 4.5},${y - 7}` : `${x},${y} ${x - 7},${y - 4.5} ${x - 7},${y + 4.5}`
+      const drawn = { 'stroke-dasharray': '1 2', pathLength: 1 }
+
+      EDGES.forEach(([a, b, br], j) => {
+        const A = nodes[a]
+        const B = nodes[b]
+        let dFc: string
+        let tipF: [number, number]
+        let dNd: string
+        let tipN: [number, number]
+        if (V) {
+          const yb = A.y + hh(a)
+          const yt = B.y - hh(b) - 1
+          const mid = (yb + yt) / 2
+          dFc = A.x === B.x ? `M${A.x} ${yb}V${yt}` : `M${A.x} ${yb}V${mid}H${B.x}V${yt}`
+          tipF = [B.x, yt]
+          const ax = A.x + (a === 2 ? (br === 't' ? -u * 0.2 : u * 0.2) : 0)
+          const ay = A.y + h
+          const bx = B.x
+          const by = B.y - h - 7
+          const dy = Math.max(16, (by - ay) * 0.5)
+          dNd = `M${ax} ${ay}C${ax} ${ay + dy} ${bx} ${by - dy} ${bx} ${by}`
+          tipN = [bx, by]
+        } else {
+          const ex1 = A.x + fw
+          const ex2 = B.x - fw - 1
+          const mid = (ex1 + ex2) / 2
+          dFc = A.y === B.y ? `M${ex1} ${A.y}H${ex2}` : `M${ex1} ${A.y}H${mid}V${B.y}H${ex2}`
+          tipF = [ex2, B.y]
+          const oy = a === 2 ? (br === 't' ? -u * 0.16 : u * 0.16) : 0
+          const ax = A.x + h
+          const ay = A.y + oy
+          const bx = B.x - h - 7
+          const by = B.y
+          const dx = Math.max(16, (bx - ax) * 0.5)
+          dNd = `M${ax} ${ay}C${ax + dx} ${ay} ${bx - dx} ${by} ${bx} ${by}`
+          tipN = [bx, by]
+        }
+        const efc = svgEl('path', { class: 'bg-efc', d: dFc, ...drawn }, gE)
+        const afc = svgEl('polygon', { class: 'bg-afc', points: tri(...tipF) }, gE)
+        const end = svgEl('path', { class: 'bg-end', d: dNd, ...drawn }, gE)
+        const and = svgEl('polygon', { class: 'bg-and', points: tri(...tipN) }, gE)
+        const erun = j < 3 ? svgEl('path', { class: 'bg-erun', d: dNd, ...drawn }, gE) : null
+
+        ups.push((t) => {
+          // map: the flowchart connector draws, then steps aside for the curved one
+          const s = T.map + FC_EDGE[j]
+          efc.style.strokeDashoffset = String(1 - seg(t, s, s + 174))
+          efc.style.opacity = String(1 - seg(t, T.build, T.build + 124))
+          afc.style.opacity = String(seg(t, s + 161, s + 235) * (1 - seg(t, T.build, T.build + 74)))
+          // build: the n8n connector draws in
+          const d = T.build + ND_EDGE[j]
+          end.style.strokeDashoffset = String(1 - easeOut(seg(t, d, d + 186)))
+          and.style.opacity = String(seg(t, d + 174, d + 248))
+          // automate: the green run
+          if (erun) {
+            const r = T.auto + RUN_EDGE[j]
+            erun.style.strokeDashoffset = String(1 - seg(t, r, r + RUN_DUR[j]))
+          }
+        })
       })
 
-      // radial bars: the thing that gets "built"
-      const BARS = 36
-      const bars = Array.from({ length: BARS }, (_, i) => {
-        const len = 20 + 44 * (0.5 + 0.5 * Math.sin(i * 1.7) * Math.cos(i * 0.45 + 1))
-        const ang = i * (360 / BARS) + 360 / BARS / 2
-        const ln = svgEl('line', { stroke: BLUE, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-opacity': i % 2 ? 0.45 : 0.9 }, sys)
-        return { ln, len, ang, delay: i * 10 }
+      const PING = 5.5
+      const pingPos: { x: number; i: number; start: number }[] = []
+      nodes.forEach((P, i) => {
+        const D = DEFS[i]
+        const dia = D.shape === 'dia'
+
+        /* probe: a ping where the sweep will cross */
+        const pg = svgEl('g', { transform: `translate(${P.x} ${P.y})` }, gP)
+        const mk = (cls: string, s: number) =>
+          dia
+            ? svgEl('polygon', { class: cls, points: `0,${-s} ${s},0 0,${s} ${-s},0` }, pg)
+            : svgEl('circle', { class: cls, r: s }, pg)
+        const ring = mk('bg-pring', PING * 1.5)
+        const dot = mk('bg-pdot', PING)
+        const hit = { x: 0, i, start: 0 }
+        pingPos.push(hit)
+        ups.push((t) => {
+          const ps = hit.start
+          const qi = easeOut(seg(t, ps, ps + 136))
+          const qo = easeOut(seg(t, T.map + FC_IN[i], T.map + FC_IN[i] + 124))
+          dot.style.opacity = String(qi * (1 - qo))
+          dot.style.transform = `scale(${lerp(0.3, 1, qi) * lerp(1, 0.6, qo)})`
+          const qr = easeOut(seg(t, ps, ps + 310))
+          ring.style.opacity = String(t < ps ? 0 : 0.75 * (1 - qr))
+          ring.style.transform = `scale(${lerp(0.7, 3.4, qr)})`
+        })
+
+        /* map: flowchart shape */
+        const g = svgEl('g', { transform: `translate(${P.x} ${P.y})` }, gN)
+        const fc = svgEl('g', { class: 'bg-fc' }, g)
+        if (dia) svgEl('polygon', { points: `0,${-dh} ${fw},0 0,${dh} ${-fw},0` }, fc)
+        else svgEl('rect', { x: -fw, y: -fh, width: fw * 2, height: fh * 2, rx: D.shape === 'stad' ? fh : 4 }, fc)
+        const ft = svgEl('text', { class: 'bg-fct', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': portrait ? 10.5 : 11.5 }, fc)
+        ft.textContent = D.fc
+        ups.push((t) => {
+          const a = T.map + FC_IN[i]
+          const sc = lerp(0.88, 1, easeOut(seg(t, a, a + 186)))
+          const o = easeOut(seg(t, T.build + FC_OUT[i], T.build + FC_OUT[i] + 136))
+          fc.style.opacity = String(easeOut(seg(t, a, a + 155)) * (1 - o))
+          fc.style.transform = `scale(${lerp(sc, 0.9, o)})`
+        })
+
+        /* build: n8n node */
+        const nd = svgEl('g', {}, g)
+        const path = rr(-h, -h, u, u, D.trigger ? h : rad, D.trigger && V ? h : rad, rad, D.trigger && !V ? h : rad)
+        const halo = D.skip ? null : svgEl('path', { class: 'bg-halo', d: path }, nd)
+        svgEl('path', { class: 'bg-body', d: path }, nd)
+        const ic = svgEl('g', { class: 'bg-ic', transform: `scale(${(u * 0.42) / 24}) translate(-12 -12)` }, nd)
+        ic.innerHTML = ICONS[D.icon]
+        const nring = D.skip ? null : svgEl('path', { class: 'bg-ring', d: path }, nd)
+        if (!D.trigger) svgEl('circle', { class: 'bg-port', cx: V ? 0 : -h, cy: V ? -h : 0, r: 4 }, nd)
+        if (i === 2) {
+          const o = V ? u * 0.2 : u * 0.16
+          ;[-o, o].forEach((s) => svgEl('circle', { class: 'bg-port', cx: V ? s : h, cy: V ? h : s, r: 3.5 }, nd))
+        } else {
+          svgEl('circle', { class: 'bg-port', cx: V ? 0 : h, cy: V ? h : 0, r: 4 }, nd)
+        }
+        const side = V && i < 3 // phone: the first three labels sit beside the node
+        const nt = svgEl(
+          'text',
+          side
+            ? { class: 'bg-ndt', 'text-anchor': 'start', 'dominant-baseline': 'central', x: h + 10, y: 0, 'font-size': 12 }
+            : { class: 'bg-ndt', 'text-anchor': 'middle', y: labelDy, 'font-size': portrait ? 12 : 12.5 },
+          nd,
+        )
+        nt.textContent = D.label
+        const chk = D.skip ? null : svgEl('g', { class: 'bg-chk' }, svgEl('g', { transform: `translate(${h - 3} ${-h + 3})` }, nd))
+        if (chk) {
+          svgEl('circle', { class: 'bg-chkc', r: portrait ? 7 : 8.5 }, chk)
+          svgEl('path', { class: 'bg-chkp', d: 'M-3.4 .2-1 2.7 3.6-2.5' }, chk)
+        }
+        ups.push((t) => {
+          const a = T.build + ND_IN[i]
+          const run = T.auto + RUN_NODE[i]
+          let op = easeOut(seg(t, a, a + 174))
+          if (D.skip) op *= lerp(1, 0.45, seg(t, run, run + 186)) // the branch not taken dims
+          nd.style.opacity = String(op)
+          nd.style.transform = `scale(${lerp(0.85, 1, easeOut(seg(t, a, a + 198)))})`
+          if (nring && halo && chk) {
+            nring.style.opacity = String(seg(t, run, run + 87))
+            const q = easeOut(seg(t, run, run + 310))
+            halo.style.opacity = String(t < run ? 0 : 0.4 * (1 - q))
+            halo.style.transform = `scale(${lerp(1, 1.35, q)})`
+            chk.style.opacity = String(seg(t, run + 37, run + 124))
+            chk.style.transform = `scale(${lerp(0.4, 1, easeOutBack(seg(t, run + 37, run + 173)))})`
+          }
+        })
       })
 
-      // nodes found by the probe: [angle, radius, flagged]
-      const checkD = 'M-3.2 .2 L-.9 2.6 L3.4 -2.4'
-      const NODES = (
-        [
-          [20, 130, 0], [75, 190, 1], [120, 70, 0], [155, 190, 0], [200, 130, 1],
-          [240, 70, 0], [275, 190, 0], [310, 130, 1], [345, 190, 0],
-        ] as const
-      ).map(([a, r, flag], i) => {
-        const [x, y] = pol(a, r)
-        const spoke = svgEl('line', { x1: 0, y1: 0, x2: x, y2: y, stroke: NAVY, 'stroke-opacity': 0.28, 'stroke-width': 1.25 }, sys)
-        const len = Math.hypot(x, y)
-        spoke.setAttribute('stroke-dasharray', String(len))
-        spoke.setAttribute('stroke-dashoffset', String(len))
-        const g = svgEl('g', { transform: `translate(${x} ${y})` }, sys)
-        const ping = svgEl('circle', { r: 4, fill: 'none', stroke: flag ? WARN : NAVY, 'stroke-width': 1.5, opacity: 0 }, g)
-        const core = svgEl('circle', { r: 0, fill: flag ? WARN : NAVY }, g)
-        const check = svgEl('path', { d: checkD, fill: 'none', stroke: '#fff', 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0 }, g)
-        return { a, flag: !!flag, spoke, len, ping, core, check, i }
+      // Time each ping to the moment the sweep's leading edge crosses its node.
+      const ctm = svg.getScreenCTM()
+      const W = window.innerWidth
+      nodes.forEach((P, i) => {
+        const px = ctm ? ctm.a * P.x + ctm.e : W / 2
+        pingPos[i].x = px
+        pingPos[i].start = Math.max(0, sweepTimeAt(clamp(px / W)) * T.sweep - 12)
       })
-
-      // the probe sweep: a leading line with a fading trail, kept inside the ring
-      const defs = svgEl('defs', {}, svg)
-      const grad = svgEl('radialGradient', { id: 'boot-sw', gradientUnits: 'userSpaceOnUse', cx: 0, cy: 0, r: 196 }, defs)
-      svgEl('stop', { offset: 0, 'stop-color': BLUE, 'stop-opacity': 1 }, grad)
-      svgEl('stop', { offset: 1, 'stop-color': BLUE, 'stop-opacity': 0.35 }, grad)
-      const sweep = svgEl('g', {}, root)
-      const WEDGES = 18
-      const STEP = 2.6
-      const SR = 196
-      for (let i = 0; i < WEDGES; i++) {
-        const [x0, y0] = pol(-(i + 1) * STEP, SR)
-        const [x1, y1] = pol(-i * STEP, SR)
-        svgEl('path', {
-          d: `M0 0 L${x0} ${y0} A${SR} ${SR} 0 0 1 ${x1} ${y1} Z`,
-          fill: 'url(#boot-sw)',
-          'fill-opacity': 0.26 * Math.pow(1 - i / WEDGES, 1.4),
-        }, sweep)
-      }
-      svgEl('line', { x1: 0, y1: 0, x2: 0, y2: -SR, stroke: BLUE, 'stroke-width': 1.75, 'stroke-linecap': 'round' }, sweep)
-
-      // the pulse: a soft halo, a crisp detecting ring, a dashed fixing ring
-      const ne = { fill: 'none', 'vector-effect': 'non-scaling-stroke' }
-      const pulseG = svgEl('g', {}, root)
-      root.insertBefore(pulseG, sweep)
-      const pSoft = svgEl('circle', { ...ne, r: 0, stroke: BLUE, 'stroke-width': 16, opacity: 0 }, pulseG)
-      const pFront = svgEl('circle', { ...ne, r: 0, stroke: BLUE, 'stroke-width': 2, opacity: 0 }, pulseG)
-      const pTrail = svgEl('circle', { ...ne, r: 0, stroke: BLUE, 'stroke-width': 1.25, 'stroke-dasharray': '3 5', opacity: 0 }, pulseG)
-
-      const orbit = svgEl('circle', { r: 202, fill: 'none', stroke: BLUE, 'stroke-width': 3, 'stroke-linecap': 'round', transform: 'rotate(-90)', pathLength: 100 }, root)
-      const orbitDot = svgEl('circle', { r: 6, fill: BLUE }, root)
-      const hub = svgEl('circle', { r: 5, fill: BLUE }, root)
-      const hubPing = svgEl('circle', { r: 5, fill: 'none', stroke: BLUE, 'stroke-width': 1.5 }, root)
-
-      /* ---------------- what nobody asked for ----------------
-         Scattered across the whole viewport, away from the ring, the caption
-         and the step labels. Every third one is a flagged need. */
-      const rect = svg.getBoundingClientRect()
-      const k = rect.width / 600 // px per svg unit
-      const c = [rect.left + rect.width / 2, rect.top + rect.height / 2]
-      const RFULL =
-        Math.max(
-          ...[[0, 0], [window.innerWidth, 0], [0, window.innerHeight], [window.innerWidth, window.innerHeight]].map(
-            ([x, y]) => Math.hypot(x - c[0], y - c[1]),
-          ),
-        ) / k + 24
-      const kr = [stepsWrap, caption].map((e) => e.getBoundingClientRect())
-      const keep = {
-        l: Math.min(...kr.map((r) => r.left)) - 30,
-        r: Math.max(...kr.map((r) => r.right)) + 30,
-        t: Math.min(...kr.map((r) => r.top)) - 26,
-        b: Math.max(...kr.map((r) => r.bottom)) + 26,
-      }
-      const EXTRAS: { ping: SVGElement; core: SVGElement; check: SVGElement; r: number; flag: boolean; n: number }[] = []
-      const placed: [number, number][] = []
-      const hash = (i: number) => frac(Math.sin(i * 12.9898 + 4.1414) * 43758.5453)
-      const MIN_GAP = Math.max(90, Math.min(window.innerWidth, window.innerHeight) * 0.16)
-      for (let n = 0, guard = 0; n < 20 && guard < 600; ) {
-        guard++
-        const px = window.innerWidth * (0.05 + 0.9 * hash(guard * 2 + 1))
-        const py = window.innerHeight * (0.07 + 0.72 * hash(guard * 2 + 2))
-        if (placed.some(([qx, qy]) => Math.hypot(qx - px, qy - py) < MIN_GAP)) continue
-        if (px > keep.l && px < keep.r && py > keep.t && py < keep.b) continue
-        const x = (px - c[0]) / k
-        const y = (py - c[1]) / k
-        const r = Math.hypot(x, y)
-        if (r < 320) continue
-        placed.push([px, py])
-        const flag = n % 3 === 0
-        const g = svgEl('g', { transform: `translate(${x} ${y})` }, sys)
-        const ping = svgEl('circle', { r: 4, fill: 'none', stroke: flag ? WARN : BLUE, 'stroke-width': 1.5, opacity: 0 }, g)
-        const core = svgEl('circle', { r: 0, fill: flag ? WARN : NAVY }, g)
-        const check = svgEl('path', { d: checkD, fill: 'none', stroke: '#fff', 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0 }, g)
-        EXTRAS.push({ ping, core, check, r, flag, n })
-        n++
-      }
 
       const stepEls = Array.from(stepsWrap.querySelectorAll<HTMLElement>('.boot__step'))
 
       /* ---------------- render(t): a pure function of time ---------------- */
       const render = (t: number) => {
-        // ring system draws in, then turns once the build is done
-        const ringIn = easeOut(seg(t, 0, 320))
-        rings.forEach((el, i) => {
-          el.setAttribute('opacity', String(ringIn))
-          el.setAttribute('transform', `scale(${lerp(0.82 + i * 0.02, 1, ringIn)})`)
-        })
-        cross.forEach((el) => el.setAttribute('opacity', String(ringIn)))
-        sys.setAttribute('transform', `rotate(${0.0001 * Math.pow(Math.max(0, t - T.buildEnd), 2)})`)
+        // probe: the sweep reveals the grid as it goes
+        const p = sweepEase(seg(t, 0, T.sweep))
+        grid.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`
+        grid.style.opacity = String(
+          lerp(lerp(0.55, 0.3, seg(t, T.map, T.map + 310)), 0.16, seg(t, T.words, T.words + 310)),
+        )
+        sweep.style.transform = `translateX(${p * W}px)`
+        sweep.style.opacity = String(1 - seg(t, T.map, T.map + 112))
 
-        // resolve: the instrument tightens away
-        const away = easeInOut(seg(t, 2050, 2500))
-        root.setAttribute('opacity', String(1 - away))
-        root.setAttribute('transform', `scale(${lerp(1, 0.55, away)})`)
-        stage.style.opacity = String(1 - seg(t, 2400, 2650))
+        // the graph: every node, edge and ping
+        for (const f of ups) f(t)
 
-        // hub
-        hub.setAttribute('r', String(4 + 1.5 * Math.sin(t / 120)))
-        hubPing.setAttribute('r', String(5 + 30 * ((t % 700) / 700)))
-        hubPing.setAttribute('opacity', String(t < T.probeEnd ? 0.6 * (1 - (t % 700) / 700) : 0))
+        // the graph dissolves as the headline arrives
+        svg.style.opacity = String(1 - easeOut(seg(t, T.words, T.words + 217)))
+        svg.style.transform = `scale(${lerp(1, 0.97, easeOut(seg(t, T.words, T.words + 310)))})`
 
-        // probe: one sweep around the ring
-        const sweepAng = 370 * easeInOut(seg(t, 0, T.probeEnd))
-        sweep.setAttribute('transform', `rotate(${sweepAng})`)
-        sweep.setAttribute('opacity', String(easeOut(seg(t, 0, 120)) * (1 - easeOut(seg(t, T.probeEnd, T.probeEnd + 160)))))
-
-        NODES.forEach((n) => {
-          const age = Math.min(sweepAng, 370) - n.a // degrees since the sweep passed
-          const shown = age > 0
-          const q = clamp(age / 55)
-          n.ping.setAttribute('r', String(4 + 22 * easeOut(q)))
-          n.ping.setAttribute('opacity', String(shown ? 0.9 * (1 - q) : 0))
-
-          const sp = easeOut(seg(t, T.probeEnd + 30 + n.i * 28, T.probeEnd + 330 + n.i * 28))
-          n.spoke.setAttribute('stroke-dashoffset', String(n.len * (1 - sp)))
-          const fixT = seg(t, 1150 + n.i * 10, 1350 + n.i * 10)
-          const base = shown ? easeOutBack(clamp(age / 14)) : 0
-          let rad = (n.flag ? 5.5 : 3.6) * base
-          if (n.flag) rad = lerp(rad, 8, easeOut(fixT))
-          n.core.setAttribute('r', String(Math.max(0, rad)))
-          n.core.setAttribute('fill', n.flag ? mix(WARN, BLUE, fixT) : NAVY)
-          n.check.setAttribute('opacity', String(n.flag ? easeOut(seg(t, 1300 + n.i * 10, 1450 + n.i * 10)) : 0))
-        })
-
-        // build: one pulse crosses the page. Front detects, trailing ring fixes.
-        const maxR = RFULL
-        const rf = maxR * easeOut(seg(t, PULSE.start, PULSE.start + PULSE.dur))
-        const rt = maxR * easeOut(seg(t, PULSE.start + PULSE.trail, PULSE.start + PULSE.trail + PULSE.dur))
-        const fade = (a: number) => seg(t, a, a + 40) * (1 - seg(t, a + PULSE.dur * 0.7, a + PULSE.dur + 60))
-        const of = fade(PULSE.start)
-        const ot = fade(PULSE.start + PULSE.trail)
-        pFront.setAttribute('r', String(rf)); pFront.setAttribute('opacity', String(0.6 * of))
-        pSoft.setAttribute('r', String(rf)); pSoft.setAttribute('opacity', String(0.08 * of))
-        pTrail.setAttribute('r', String(rt)); pTrail.setAttribute('opacity', String(0.45 * ot))
-
-        EXTRAS.forEach((e) => {
-          const tHit = PULSE.start + PULSE.dur * invEaseOut(e.r / maxR)
-          const ms = t - tHit
-          const age = ms > 0 ? ms / 4.2 : -1
-          const fixT = seg(t, tHit + PULSE.trail, tHit + PULSE.trail + 180)
-          const chkT = seg(t, tHit + PULSE.trail + 120, tHit + PULSE.trail + 270)
-          const shown = age > 0
-          const q = clamp(age / 55)
-          e.ping.setAttribute('r', String(4 + 20 * easeOut(q)))
-          e.ping.setAttribute('opacity', String(shown ? 0.85 * (1 - q) : 0))
-          const base = shown ? easeOutBack(clamp(age / 14)) : 0
-          let rad = (e.flag ? 5 : 3.2) * base
-          if (e.flag) rad = lerp(rad, 7.5, easeOut(fixT))
-          e.core.setAttribute('r', String(Math.max(0, rad)))
-          e.core.setAttribute('fill', e.flag ? mix(WARN, BLUE, fixT) : NAVY)
-          e.check.setAttribute('opacity', String(e.flag ? easeOut(chkT) : 0))
-        })
-
-        // build: radial bars grow
-        bars.forEach((b) => {
-          const g = easeOut(seg(t, 880 + b.delay, 1260 + b.delay))
-          const [x0, y0] = pol(b.ang, 214)
-          const [x1, y1] = pol(b.ang, 214 + 0.01 + b.len * g)
-          b.ln.setAttribute('x1', String(x0)); b.ln.setAttribute('y1', String(y0))
-          b.ln.setAttribute('x2', String(x1)); b.ln.setAttribute('y2', String(y1))
-          b.ln.setAttribute('opacity', g > 0 ? '1' : '0')
-        })
-
-        // automate: one full lap by itself
-        const lap = easeInOut(seg(t, T.buildEnd, 2100))
-        const visible = String(easeOut(seg(t, T.buildEnd - 60, T.buildEnd + 80)))
-        track.setAttribute('opacity', visible)
-        orbit.setAttribute('opacity', visible)
-        orbit.setAttribute('stroke-dasharray', `${lap * 100} 100`)
-        const [ox, oy] = pol(lap * 360, 202)
-        orbitDot.setAttribute('cx', String(ox)); orbitDot.setAttribute('cy', String(oy))
-        orbitDot.setAttribute('opacity', visible)
+        // the rest of the stage (grid, step labels) leaves as the headline flies
+        stage.style.opacity = String(1 - seg(t, T.flyStart, T.flyStart + 300))
 
         // labels
-        const active = t < T.probeEnd ? 0 : t < T.buildEnd ? 1 : 2
+        const active = t < T.map ? 0 : t < T.build ? 1 : t < T.auto ? 2 : 3
+        const finished = t >= T.words
         stepEls.forEach((s, i) => {
-          s.classList.toggle('on', i === active)
-          s.classList.toggle('done', i < active)
+          s.classList.toggle('on', !finished && i === active)
+          s.classList.toggle('done', finished || i < active)
         })
-        if (caption.textContent !== CAPTIONS[active]) caption.textContent = CAPTIONS[active]
 
         // headline: rises from the centre, then flies home
         wordIn.forEach((w, i) => {
           if (!w) return
-          const p = easeOut(seg(t, T.wordsStart + i * 40, T.wordsStart + i * 40 + 330))
-          w.style.transform = `translateY(${lerp(132, 0, p)}%)`
+          const q = easeOut(seg(t, T.words + i * 40, T.words + i * 40 + 330))
+          w.style.transform = `translateY(${lerp(132, 0, q)}%)`
         })
         if (tr) {
           const f = easeInOut(seg(t, T.flyStart, T.flyEnd))
@@ -461,16 +534,17 @@ export default function IntroOverlay() {
   return (
     <div className="boot" aria-hidden="true" role="presentation">
       <div className="boot__stage" ref={stageRef}>
-        <svg className="boot__radial" ref={svgRef} viewBox="-300 -300 600 600" />
+        <div className="boot__grid" ref={gridRef} />
+        <div className="boot__sweep" ref={sweepRef} />
+        <svg className="boot__graph" ref={svgRef} />
         <div className="boot__steps" ref={stepsRef}>
           {PHASES.map((p, i) => (
-            <span className="boot__step" key={p}>
+            <span className="boot__step" data-s={i + 1} key={p}>
               <i>{`0${i + 1}`}</i>
               {p}
             </span>
           ))}
         </div>
-        <div className="boot__caption" ref={captionRef} />
       </div>
 
       <div className="boot__title" ref={titleRef}>
