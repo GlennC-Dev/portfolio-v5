@@ -93,7 +93,7 @@
 
 .sgrid__stages {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 32px;
   min-width: 0;
 }
@@ -451,7 +451,7 @@
   .sgrid__stage + .sgrid__stage::after { display: none; }
 }
 @media (min-width: 640px) and (max-width: 1099px) {
-  .sgrid__stages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sgrid__stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 639px) {
   .sgrid__services { grid-template-columns: minmax(0, 1fr); }

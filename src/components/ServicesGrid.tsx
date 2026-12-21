@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { MagnifyingGlass, Wrench, Lightning, CheckCircle } from '@/components/slab'
+import { MagnifyingGlass, TreeStructure, Wrench, Lightning, CheckCircle } from '@/components/slab'
 import type { Icon } from '@/components/slab'
 import ExperienceTimeline from '@/components/ExperienceTimeline'
 import { CAPABILITIES } from '@/data/capabilities'
@@ -39,13 +39,20 @@ const STAGES: Stage[] = [
   },
   {
     index: '02',
+    label: 'Map',
+    body: "Lay the whole process out before touching a tool. Every step, every handoff, every place it can break. If it can't be drawn, it can't be built.",
+    Icon: TreeStructure,
+    chips: ['Process Mapping', 'Data Flow'],
+  },
+  {
+    index: '03',
     label: 'Build',
     body: 'Design the system that solves it. Not the most complex one. The right one — reliable, maintainable, and built to last past the first week.',
     Icon: Wrench,
     chips: ['Systems Design', 'Maintainability'],
   },
   {
-    index: '03',
+    index: '04',
     label: 'Automate',
     body: "Make it run itself. If someone still has to touch it every day, the job isn't done.",
     Icon: Lightning,
@@ -77,7 +84,7 @@ export default function ServicesGrid() {
           <div className="sgrid__method-copy">
             <span className="sgrid__method-eyebrow">The Approach</span>
             <h2 className="sgrid__method-title" id="method-title">
-              Probe. Build. Automate.
+              Probe. Map. Build. Automate.
             </h2>
             <p className="sgrid__method-sub">
               A well-built system solves one problem — everything else stems from getting that one right.
