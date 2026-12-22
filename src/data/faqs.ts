@@ -21,7 +21,7 @@ export const FAQS: QA[] = [
   },
   {
     q: 'Where are you based?',
-    a: 'PLACEHOLDER - tell me what to put here: your location or timezone, and which client timezones you overlap with.',
+    a: 'I am based in MANILA, PHILIPPINES',
   },
   {
     q: 'What happens after I write?',
