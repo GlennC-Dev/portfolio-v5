@@ -13,7 +13,7 @@ export const FAQS: QA[] = [
   },
   {
     q: 'How fast can you start?',
-    a: 'PLACEHOLDER - tell me what to put here: your usual lead time for small fixes vs. larger projects, and your working hours.',
+    a: 'ASAP is unrealistic. We book a call and establish proper timelines. Only then could ASAP be established or its not actually that urgent.',
   },
   {
     q: 'How much do you charge?',
