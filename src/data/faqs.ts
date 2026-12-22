@@ -17,7 +17,7 @@ export const FAQS: QA[] = [
   },
   {
     q: 'How much do you charge?',
-    a: 'PLACEHOLDER - tell me what to put here: how you price (hourly, per project, retainer) and how a quote is put together.',
+    a: 'Project pricing depends on scope and complexity. Happy to put together a custom quote once we book a call and scope out your goals.',
   },
   {
     q: 'Where are you based?',
