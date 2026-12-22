@@ -49,7 +49,7 @@ export const profile: Profile = {
   role: 'Data and Automation',
   avatarSrc: '/site-photos/avatar.png',
   verifiedLabel: 'PLACEHOLDER - what the tick means (e.g. a certification)',
-  email: 'you@example.com',
+  email: 'glenn.charifa@gmail.com',
   location: 'Manila, Philippines (GMT+8)',
   stats: [
     { value: '12 Yrs', label: 'In Ops' },

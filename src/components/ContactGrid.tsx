@@ -192,7 +192,7 @@ export default function ContactGrid() {
                     {status.note}
                   </span>
                 ) : (
-                  <span className="cgrid__hint">One business day. No newsletter, no drip.</span>
+                  <span className="cgrid__hint">One business day. No newsletters here.</span>
                 )}
               </div>
             </form>
