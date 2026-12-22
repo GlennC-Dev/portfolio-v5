@@ -25,6 +25,6 @@ export const FAQS: QA[] = [
   },
   {
     q: 'What happens after I write?',
-    a: 'PLACEHOLDER - tell me what to put here: how fast you reply and what the next step looks like.',
+    a: "I'll review your message within 24-48 hours, schedule a quick discovery call to map out your workflow, and send over a clear scope and quote before we kick off",
   },
 ]
