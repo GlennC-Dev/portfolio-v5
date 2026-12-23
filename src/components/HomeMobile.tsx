@@ -116,6 +116,14 @@ export function HomeExplore() {
         ))}
       </ul>
 
+      <Link to="/quick" className="hquick">
+        <span>
+          <strong>Quick view</strong>
+          <span>The whole portfolio on one page</span>
+        </span>
+        <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
+      </Link>
+
       {!isHiddenView('/testimonials') && (
         <>
       <div className="hsec">

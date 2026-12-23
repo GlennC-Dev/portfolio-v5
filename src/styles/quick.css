@@ -1,0 +1,140 @@
+/* ---------- Quick view (/quick) ----------
+   The portfolio as one scrolling page. Document scroll, no rail. Colours
+   come from the site tokens, so light and dark both work. */
+.quick {
+  min-height: 100dvh;
+  background: var(--cream);
+  color: var(--navy);
+  font-family: var(--font-body);
+  --q-gutter: clamp(18px, 5vw, 56px);
+}
+html:has(.quick) { scroll-behavior: smooth; scroll-padding-top: 76px; }
+@media (prefers-reduced-motion: reduce) { html:has(.quick) { scroll-behavior: auto; } }
+
+/* Top bar */
+.quick__bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px var(--q-gutter);
+  background: color-mix(in srgb, var(--cream) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.quick__brand { font-weight: 700; font-size: 16px; color: inherit; text-decoration: none; letter-spacing: -0.01em; }
+.quick__nav { display: flex; gap: 22px; font-size: 14px; font-weight: 500; }
+.quick__nav a { color: var(--muted); text-decoration: none; }
+.quick__nav a:hover { color: var(--navy); }
+.quick__bar-end { display: flex; align-items: center; gap: 10px; }
+.quick__full {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--navy); text-decoration: none;
+}
+.quick__full:hover { border-color: var(--line-strong); }
+.quick__full svg { color: var(--orange-ink); }
+.quick__theme {
+  display: inline-grid; place-items: center; width: 36px; height: 36px;
+  border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--navy); cursor: pointer;
+}
+.quick__theme:hover { border-color: var(--line-strong); }
+
+/* Layout */
+.quick__main { max-width: 1120px; margin: 0 auto; padding: 0 var(--q-gutter) 40px; display: flex; flex-direction: column; gap: clamp(48px, 8vw, 88px); }
+.quick__sec { display: flex; flex-direction: column; gap: 20px; }
+.quick__h { margin: 0; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -0.02em; line-height: 1.15; }
+.quick__h-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.quick__more { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--orange-ink); text-decoration: none; white-space: nowrap; }
+.quick__more:hover { text-decoration: underline; }
+.quick__card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 20px;
+  min-width: 0;
+}
+
+/* Hero */
+.quick__hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(24px, 5vw, 64px); padding-top: clamp(40px, 8vw, 96px); }
+.quick__eyebrow { display: block; margin-bottom: 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--orange-ink); }
+.quick__title { margin: 0; font-size: clamp(38px, 6.4vw, 76px); font-weight: 700; letter-spacing: var(--ls-display); line-height: 1.04; }
+.quick__title span { display: inline-block; }
+.quick__lede { margin: 18px 0 0; max-width: 52ch; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.55; color: var(--muted); }
+.quick__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.quick__btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px;
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  font-size: 15px; font-weight: 600; color: var(--navy); text-decoration: none; background: transparent;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+.quick__btn:hover { transform: translateY(-1px); }
+.quick__btn--solid { background: var(--navy-ink); border-color: var(--navy-ink); color: #fff; }
+[data-theme='dark'] .quick__btn--solid { background: var(--orange); border-color: var(--orange); color: #0B1120; }
+.quick__portrait { width: clamp(140px, 22vw, 280px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 28px; }
+
+/* What I do */
+.quick__do { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.quick__do h3 { margin: 0 0 6px; font-size: 16px; }
+.quick__do p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+/* Work */
+.quick__work { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.quick__proj { display: flex; flex-direction: column; padding: 0; overflow: hidden; color: inherit; text-decoration: none; height: 100%; transition: transform 200ms ease, border-color 200ms ease; }
+.quick__proj:hover { transform: translateY(-3px); border-color: var(--line-strong); }
+.quick__proj img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid var(--line); }
+.quick__proj-body { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px 20px; }
+.quick__proj-body strong { font-size: 17px; }
+.quick__proj-body span { font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+/* Experience */
+.quick__exp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.quick__job-head { display: flex; flex-direction: column; gap: 3px; }
+.quick__job h3 { margin: 0; font-size: 17px; }
+.quick__job-head span { font-size: 11.5px; letter-spacing: 0.05em; color: var(--muted); white-space: nowrap; }
+.quick__job-co { margin: 4px 0 10px; font-size: 14px; color: var(--muted); }
+.quick__job ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+.quick__job li { margin-bottom: 6px; }
+.quick__job li::marker { color: var(--muted); }
+
+/* Credentials */
+.quick__certs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.quick__certs li { display: flex; flex-direction: column; gap: 2px; padding: 14px 18px; }
+.quick__certs strong { font-size: 15px; line-height: 1.3; }
+.quick__certs span { font-size: 13px; color: var(--muted); }
+.quick__certs em { margin-top: 6px; font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange-ink); }
+
+/* Contact */
+.quick__contact { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 48px); align-items: start; }
+.quick__contact-copy p { margin: 12px 0 0; color: var(--muted); line-height: 1.55; max-width: 38ch; }
+.quick__panel { display: block; }
+.quick__panel .cgrid__field--grow textarea { min-height: 160px; }
+
+/* Footer */
+.quick__foot { max-width: 1120px; margin: 0 auto; padding: 24px var(--q-gutter) 40px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+.quick__foot a { color: inherit; }
+
+/* Entry points */
+.rail__link--quick { margin-top: 10px; border-top: 1px solid var(--line); border-radius: 0; padding-top: 2px; height: clamp(52px, 6.4vh, 60px); }
+.hquick { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; color: var(--navy); text-decoration: none; }
+.hquick > span { display: flex; flex-direction: column; gap: 1px; }
+.hquick strong { font-size: 15px; }
+.hquick > span > span { font-size: 13px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .quick__do { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick__exp, .quick__contact { grid-template-columns: minmax(0, 1fr); }
+  .quick__certs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .quick__nav { display: none; }
+  .quick__hero { grid-template-columns: minmax(0, 1fr); }
+  .quick__portrait { order: -1; width: 112px; border-radius: 22px; }
+  .quick__work { grid-template-columns: minmax(0, 1fr); }
+  .quick__certs { grid-template-columns: minmax(0, 1fr); }
+  .quick__do { grid-template-columns: minmax(0, 1fr); }
+}

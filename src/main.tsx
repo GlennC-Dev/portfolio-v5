@@ -17,6 +17,7 @@ const AboutGrid = lazy(() => import('@/components/AboutGrid'))
 const ContactGrid = lazy(() => import('@/components/ContactGrid'))
 const Privacy = lazy(() => import('@/components/Privacy'))
 const ToS = lazy(() => import('@/components/ToS'))
+const Quick = lazy(() => import('@/components/Quick'))
 const Resume = lazy(() => import('@/components/Resume'))
 const ThankYou = lazy(() => import('@/components/ThankYou'))
 import './styles/tokens.css'
@@ -42,6 +43,7 @@ import './styles/contact-grid.css'
 import './styles/boot.css'
 import './styles/credentials.css'
 import './styles/resume.css'
+import './styles/quick.css'
 import './styles/testimonials.css'
 import './styles/mobile-app.css'
 import './styles/a11y.css'
@@ -75,6 +77,7 @@ createRoot(container).render(
           <Route path="/contact" element={<ContactGrid />} />
         </Route>
         {/* Standalone pages: their own layout, no rail, document scroll. */}
+        <Route path="/quick" element={<Suspense fallback={null}><Quick /></Suspense>} />
         {/* UNUSED-MARK (Dec 23): not linked; see Resume.tsx. */}
         <Route path="/resume" element={<Suspense fallback={null}><Resume /></Suspense>} />
         <Route path="/privacy" element={<Suspense fallback={null}><Privacy /></Suspense>} />

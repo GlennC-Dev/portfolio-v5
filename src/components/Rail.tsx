@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { NavLink } from 'react-router-dom'
-import { SealCheck } from '@/components/slab'
+import { Link, NavLink } from 'react-router-dom'
+import { SealCheck, Lightning } from '@/components/slab'
 import ThemeGlyph from './ThemeGlyph'
 import {
   HomeIcon,
@@ -104,6 +104,11 @@ export default function Rail() {
               </li>
             ))}
           </ul>
+          {/* The one-page version, set apart from the pages above. */}
+          <Link to="/quick" className="rail__link rail__link--quick">
+            <Lightning size={21} aria-hidden="true" />
+            Quick view
+          </Link>
         </nav>
 
         <p className="rail__copy">
