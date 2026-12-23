@@ -113,7 +113,7 @@ export default function HomeBento() {
       {/* AI builds: the project names from the Projects page, two chip rows
           scrolling against each other. */}
       <Link to="/projects" className="bento__card bento__card--ai">
-        <CardHead Icon={Robot} title="Builds" desc="Projects built -- some for learning, some for fun." />
+        <CardHead Icon={Robot} title="Builds" desc="Projects built, some for learning, some for fun." />
         <div className="bento__media bento__chips" aria-hidden="true">
           {toolRows.map((row, r) => (
             <div key={r} className="bento__chip-row" data-dir={r ? 'right' : 'left'}>

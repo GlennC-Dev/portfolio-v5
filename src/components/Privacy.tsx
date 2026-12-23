@@ -1,6 +1,5 @@
 import { ArrowLeft } from '@/components/slab'
-import { useNavigate } from 'react-router-dom'
-import { profile } from '@/data/profile'
+import { Link, useNavigate } from 'react-router-dom'
 
 /**
  * Privacy Policy - PLACEHOLDER. Legal text has to describe YOUR site and what
@@ -40,7 +39,7 @@ export default function Privacy() {
 
           <h2>Contact</h2>
           <p>
-            Questions about this policy: <a href={`mailto:${profile.email}`}>{profile.email}</a>
+            Questions about this policy: use the <Link to="/contact">contact form</Link>.
           </p>
         </div>
       </div>

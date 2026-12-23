@@ -47,14 +47,14 @@ const STAGES: Stage[] = [
   {
     index: '03',
     label: 'Build',
-    body: 'Design the system that solves it, and if done right, every and any other problem that stems off of it.',
+    body: 'Design the system that solves it, and the problems that stem from it.',
     Icon: Wrench,
     chips: ['Systems Design', 'Maintainability'],
   },
   {
     index: '04',
     label: 'Automate',
-    body: "Make it run itself and eliminate manual effort if not reduce it. Changing specs is the enemy of autonomy, so touches remain part of maintenance.",
+    body: "Make it run itself and eliminate manual effort, or at least reduce it. Changing specs is the enemy of autonomy, so touches remain part of maintenance.",
     Icon: Lightning,
     chips: ['Scripting', 'Triggers'],
   },

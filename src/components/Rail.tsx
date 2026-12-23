@@ -59,9 +59,6 @@ export default function Rail() {
           {profile.name}
           <SealCheck size={19} weight="fill" aria-label={profile.verifiedLabel} />
         </h2>
-        <p className="rail__handle">
-          {profile.handle}
-        </p>
 
         <div className="rail__actions">
           <ul className="rail__socials" role="list" aria-label="Social profiles">

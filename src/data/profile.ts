@@ -1,8 +1,8 @@
 /**
  * YOUR IDENTITY - start here.
  *
- * Everything that says who you are lives in this file: name, handle, photo,
- * socials, email and the Home headline. Every value below is a PLACEHOLDER.
+ * Everything that says who you are lives in this file: name, photo,
+ * socials and the Home headline. Every value below is a PLACEHOLDER.
  * Replace the text, or hand this file to your AI assistant and tell it what
  * to put in each field.
  *
@@ -22,14 +22,12 @@ export type Profile = {
   name: string
   /** First name, used in "Hi, I'm ___." on About. */
   firstName: string
-  handle: string
   /** Short role line under the handle on phones. */
   role: string
   /** Square image. An SVG, WebP or PNG with a transparent background looks best. */
   avatarSrc: string
   /** Tooltip / screen-reader label on the verified tick next to your name. */
   verifiedLabel: string
-  email: string
   location: string
   /** Three short proof facts shown on phones under the Home lede. */
   stats: Stat[]
@@ -45,11 +43,9 @@ export type Profile = {
 export const profile: Profile = {
   name: 'Glenn Charifa',
   firstName: 'Glenn',
-  handle: '@yourhandle',
   role: 'Data and Automation',
   avatarSrc: '/site-photos/avatar.png',
   verifiedLabel: 'PLACEHOLDER - what the tick means (e.g. a certification)',
-  email: 'glenn.charifa@gmail.com',
   location: 'Manila, Philippines (GMT+8)',
   stats: [
     { value: '12 Yrs', label: 'In Ops' },
@@ -65,8 +61,6 @@ export const profile: Profile = {
     portraitAlt: 'Glenn Charifa',
   },
   socials: [
-    { label: 'Facebook profile', href: '#', iconPath: '/icons/facebook.svg' },
-    { label: 'LinkedIn profile', href: '#', iconPath: '/icons/linkedin.svg' },
-    { label: 'Discord profile', href: '#', iconPath: '/icons/discord.svg' },
+    { label: 'LinkedIn profile', href: 'https://www.linkedin.com/in/glenn-charifa/', iconPath: '/icons/linkedin.svg' },
   ],
 }

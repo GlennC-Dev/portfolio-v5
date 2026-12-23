@@ -1,6 +1,5 @@
 import { ArrowLeft } from '@/components/slab'
-import { useNavigate } from 'react-router-dom'
-import { profile } from '@/data/profile'
+import { Link, useNavigate } from 'react-router-dom'
 
 /**
  * Terms of Service - PLACEHOLDER. Legal text has to fit YOUR business, so
@@ -39,7 +38,7 @@ export default function ToS() {
 
           <h2>Contact</h2>
           <p>
-            Questions about these terms: <a href={`mailto:${profile.email}`}>{profile.email}</a>
+            Questions about these terms: use the <Link to="/contact">contact form</Link>.
           </p>
         </div>
       </div>

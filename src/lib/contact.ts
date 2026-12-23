@@ -1,10 +1,8 @@
-import { profile } from '@/data/profile'
-
 /**
  * Contact submission.
  *
  * Out of the box there is no backend: submitLead() opens the visitor's mail
- * client with a message addressed to profile.email (src/data/profile.ts).
+ * client with a message addressed to RECIPIENT below.
  *
  * To wire a real backend (Formspree, a serverless function, a webhook...):
  *   1. Set VITE_CONTACT_ENDPOINT in .env.production to the URL that accepts
@@ -15,7 +13,9 @@ import { profile } from '@/data/profile'
  */
 
 export const ENDPOINT: string = import.meta.env.VITE_CONTACT_ENDPOINT ?? ''
-export const RECIPIENT = profile.email
+/** Only used by the mail-client fallback below; never shown on a page. Set
+ *  VITE_CONTACT_ENDPOINT and this stops being used. */
+export const RECIPIENT = 'glenn.charifa@gmail.com'
 
 export const MAX_NAME = 80
 export const MAX_EMAIL = 254

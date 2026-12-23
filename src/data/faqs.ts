@@ -13,7 +13,7 @@ export const FAQS: QA[] = [
   },
   {
     q: 'How fast can you start?',
-    a: 'ASAP is unrealistic. We book a call and establish proper timelines. Only then could ASAP be established or its not actually that urgent.',
+    a: "ASAP is rarely realistic, so we book a call and set a proper timeline. If it's truly urgent, that call will show it.",
   },
   {
     q: 'How much do you charge?',
@@ -21,10 +21,10 @@ export const FAQS: QA[] = [
   },
   {
     q: 'Where are you based?',
-    a: 'I am based in MANILA, PHILIPPINES',
+    a: "I'm based in Manila, Philippines (GMT+8).",
   },
   {
     q: 'What happens after I write?',
-    a: "I'll review your message within 24-48 hours, schedule a quick discovery call to map out your workflow, and send over a clear scope and quote before we kick off",
+    a: "I'll review your message within 24-48 hours, schedule a quick discovery call to map out your workflow, and send over a clear scope and quote before we kick off.",
   },
 ]
