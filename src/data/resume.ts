@@ -1,3 +1,4 @@
+/* UNUSED-MARK (Dec 23): the printable resume page. Kept aside, not linked from anywhere (reachable only at /resume). Glenn's own resume is the one in use; repurpose this for the quick view or delete. Find all with: grep -rn "UNUSED-MARK" src */
 /**
  * The Resume page (/resume): a selection from the full site, not a copy of it.
  * Work history, credentials and the summary line are read from the same files

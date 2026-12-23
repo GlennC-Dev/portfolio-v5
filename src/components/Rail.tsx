@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { SealCheck, FileText } from '@/components/slab'
+import { NavLink } from 'react-router-dom'
+import { SealCheck } from '@/components/slab'
 import ThemeGlyph from './ThemeGlyph'
 import {
   HomeIcon,
@@ -104,11 +104,6 @@ export default function Rail() {
               </li>
             ))}
           </ul>
-          {/* The one-page version, set apart from the pages above. */}
-          <Link to="/resume" className="rail__link rail__link--resume">
-            <FileText size={21} aria-hidden="true" />
-            Resume
-          </Link>
         </nav>
 
         <p className="rail__copy">

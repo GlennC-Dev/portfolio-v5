@@ -1,3 +1,4 @@
+/* UNUSED-MARK (Dec 23): the printable resume page. Kept aside, not linked from anywhere (reachable only at /resume). Glenn's own resume is the one in use; repurpose this for the quick view or delete. Find all with: grep -rn "UNUSED-MARK" src */
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Printer, LinkedinLogo } from '@/components/slab'
 import { profile } from '@/data/profile'

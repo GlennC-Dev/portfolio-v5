@@ -1,3 +1,4 @@
+/* UNUSED-MARK (Dec 23): the printable resume page. Kept aside, not linked from anywhere (reachable only at /resume). Glenn's own resume is the one in use; repurpose this for the quick view or delete. Find all with: grep -rn "UNUSED-MARK" src (.rail__link--resume and .hresume at the bottom are no longer used either) */
 /* ---------- Resume (/resume) ----------
    A standalone page. On screen it is a paper-like card on the site ground;
    printed, it is one page with the chrome removed. */

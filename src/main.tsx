@@ -75,6 +75,7 @@ createRoot(container).render(
           <Route path="/contact" element={<ContactGrid />} />
         </Route>
         {/* Standalone pages: their own layout, no rail, document scroll. */}
+        {/* UNUSED-MARK (Dec 23): not linked; see Resume.tsx. */}
         <Route path="/resume" element={<Suspense fallback={null}><Resume /></Suspense>} />
         <Route path="/privacy" element={<Suspense fallback={null}><Privacy /></Suspense>} />
         <Route path="/terms" element={<Suspense fallback={null}><ToS /></Suspense>} />
