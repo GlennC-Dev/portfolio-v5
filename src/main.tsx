@@ -17,6 +17,7 @@ const AboutGrid = lazy(() => import('@/components/AboutGrid'))
 const ContactGrid = lazy(() => import('@/components/ContactGrid'))
 const Privacy = lazy(() => import('@/components/Privacy'))
 const ToS = lazy(() => import('@/components/ToS'))
+const Resume = lazy(() => import('@/components/Resume'))
 const ThankYou = lazy(() => import('@/components/ThankYou'))
 import './styles/tokens.css'
 import './styles/global.css'
@@ -40,6 +41,7 @@ import './styles/about-grid.css'
 import './styles/contact-grid.css'
 import './styles/boot.css'
 import './styles/credentials.css'
+import './styles/resume.css'
 import './styles/testimonials.css'
 import './styles/mobile-app.css'
 import './styles/a11y.css'
@@ -73,6 +75,7 @@ createRoot(container).render(
           <Route path="/contact" element={<ContactGrid />} />
         </Route>
         {/* Standalone pages: their own layout, no rail, document scroll. */}
+        <Route path="/resume" element={<Suspense fallback={null}><Resume /></Suspense>} />
         <Route path="/privacy" element={<Suspense fallback={null}><Privacy /></Suspense>} />
         <Route path="/terms" element={<Suspense fallback={null}><ToS /></Suspense>} />
         <Route path="/thank-you" element={<Suspense fallback={null}><ThankYou /></Suspense>} />

@@ -2,11 +2,23 @@ export interface Certification {
   name: string
   issuer: string
   issued: string
-  credentialId: string
+  /** Certificates carry an ID. The degree does not: it carries `note` instead. */
+  credentialId?: string
+  /** Set on the degree only; the resume lists it under Education, not with the certificates. */
+  kind?: 'degree'
+  /** Shown in the ID slot when there is no credentialId, e.g. the degree's major. */
+  note?: { label: string; value: string }
 }
 
-/** Listed in display order: the Lean Six Sigma path first, then the Programiz certificates. */
+/** Listed in display order: the degree, then the Lean Six Sigma path, then the Programiz certificates. */
 export const CERTIFICATIONS: Certification[] = [
+  {
+    name: 'Bachelor of Science in Computer Studies',
+    issuer: 'University of the City of Manila',
+    issued: '2013',
+    kind: 'degree',
+    note: { label: 'Major', value: 'Information Technology' },
+  },
   {
     name: 'Lean Six Sigma Green Belt',
     issuer: 'Process Doctors Academy',

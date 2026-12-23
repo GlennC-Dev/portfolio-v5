@@ -143,7 +143,7 @@ export default function ServicesGrid() {
           </ul>
         </div>
 
-        {/* Certifications: three on the Lean Six Sigma path, then two Programiz. */}
+        {/* Credentials: the degree, three on the Lean Six Sigma path, then two Programiz. */}
         <div id="certifications" className="sgrid__offers sgrid__certs-wrap">
           <div className="sgrid__offers-head">
             <h2 className="sgrid__offers-title">Backed by credentials.</h2>
@@ -151,7 +151,7 @@ export default function ServicesGrid() {
           </div>
           <ul className="bento sgrid__certs" role="list">
             {CERTIFICATIONS.map((c, i) => (
-              <li key={c.credentialId} className="bento__card sgrid__cert">
+              <li key={c.name} className="bento__card sgrid__cert">
                 <span className="bento__head">
                   <span className="sgrid__service-top">
                     <span className="sgrid__service-index" aria-hidden="true">
@@ -163,8 +163,8 @@ export default function ServicesGrid() {
                 </span>
                 <span className="sgrid__chip">{c.issued}</span>
                 <span className="sgrid__cert-id">
-                  <span className="sgrid__cert-id-label">Credential ID</span>
-                  <span className="sgrid__cert-id-value">{c.credentialId}</span>
+                  <span className="sgrid__cert-id-label">{c.credentialId ? 'Credential ID' : c.note?.label}</span>
+                  <span className="sgrid__cert-id-value">{c.credentialId ?? c.note?.value}</span>
                 </span>
               </li>
             ))}

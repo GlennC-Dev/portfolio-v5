@@ -116,6 +116,14 @@ export function HomeExplore() {
         ))}
       </ul>
 
+      <Link to="/resume" className="hresume">
+        <span>
+          <strong>Resume</strong>
+          <span>The one-page version</span>
+        </span>
+        <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
+      </Link>
+
       {!isHiddenView('/testimonials') && (
         <>
       <div className="hsec">
