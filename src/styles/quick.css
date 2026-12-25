@@ -126,6 +126,9 @@ html:has(.quick) { scroll-behavior: smooth; scroll-padding-top: 76px; }
 .quick__contact { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 48px); align-items: center; }
 .quick__contact-copy p { margin: 12px 0 0; color: var(--muted); line-height: 1.55; max-width: 38ch; }
 .quick__panel { display: block; }
+/* mobile-app.css lifts the form above the FAQs on the Contact page; here the heading leads. */
+.quick__contact .quick__panel { order: 0; }
+.quick__contact .quick__contact-copy { order: -1; }
 .quick__panel .cgrid__field--grow textarea { min-height: 160px; }
 
 /* Footer */
