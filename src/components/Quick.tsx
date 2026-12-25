@@ -85,6 +85,8 @@ export default function Quick() {
             alt={profile.hero.portraitAlt}
             width={320}
             height={320}
+            loading="lazy"
+            decoding="async"
           />
         </section>
 

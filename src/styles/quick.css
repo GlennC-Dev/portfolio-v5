@@ -150,7 +150,7 @@ html:has(.quick) { scroll-behavior: smooth; scroll-padding-top: 76px; }
 @media (max-width: 640px) {
   .quick__nav { display: none; }
   .quick__hero { grid-template-columns: minmax(0, 1fr); }
-  .quick__portrait { order: -1; width: 112px; border-radius: 22px; }
+  .quick__portrait { display: none; }  /* phones: the headline leads; the photo stays on tablet and desktop */
   .quick__work { grid-template-columns: minmax(0, 1fr); }
   .quick__certs { grid-template-columns: minmax(0, 1fr); }
   .quick__do { grid-template-columns: minmax(0, 1fr); }
