@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { PersonArmsSpread, X, ArrowCounterClockwise } from '@/components/slab'
+import { Link } from 'react-router-dom'
+import { PersonArmsSpread, X, ArrowCounterClockwise, Lightning } from '@/components/slab'
 import { DEFAULT_PREFS, readPrefs, savePrefs, type A11yPrefs, type TextSize } from '@/lib/a11y'
 
 /**
@@ -124,6 +125,16 @@ export default function AccessMenu() {
           <ArrowCounterClockwise size={14} weight="bold" aria-hidden="true" />
           Reset to default
         </button>
+
+        {/* Phones have no sidebar, so the one-page version is reached from here.
+            From 1100px the rail carries its own Quick view link. */}
+        <Link to="/quick" className="a11y__quick" onClick={() => setOpen(false)}>
+          <Lightning size={18} weight="fill" aria-hidden="true" />
+          <span className="a11y__switch-text">
+            <span className="a11y__switch-label">Quick view</span>
+            <span className="a11y__switch-desc">The whole portfolio on one page</span>
+          </span>
+        </Link>
       </div>
 
       <button

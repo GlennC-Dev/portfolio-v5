@@ -205,6 +205,21 @@
 .a11y__reset:hover { background: color-mix(in srgb, var(--cream) 14%, transparent); }
 .a11y__reset:disabled { opacity: 0.4; cursor: default; }
 
+.a11y__quick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-top: 2px;
+  border-top: 1px solid color-mix(in srgb, var(--cream) 14%, transparent);
+  border-radius: 0 0 10px 10px;
+  color: var(--cream);
+  text-decoration: none;
+}
+.a11y__quick:hover { background: color-mix(in srgb, var(--cream) 9%, transparent); }
+.a11y__quick:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+@media (min-width: 1100px) { .a11y__quick { display: none; } }
+
 /* ============================================
    EFFECTS
    ============================================ */
