@@ -105,6 +105,7 @@ export default function Quick() {
             <h2 className="quick__h" id="q-work">Selected work</h2>
             <Link to="/projects" className="quick__more">All projects <ArrowUpRight size={14} weight="bold" aria-hidden="true" /></Link>
           </div>
+          <p className="quick__note">Clicking a card takes you to the Projects page of the full site.</p>
           <ul className="quick__work" role="list">
             {QUICK_PROJECTS.map((p) => (
               <li key={p.name}>

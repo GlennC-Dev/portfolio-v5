@@ -188,11 +188,17 @@ if (shouldRun) {
   }
 }
 
+// `shouldRun` is decided once, when the page loads. The overlay itself can
+// mount more than once in a visit (the Quick view sits outside the shell, so
+// going Home, then Quick view, then back into the shell remounts it), and
+// without this it would replay every time. Set once the intro has finished.
+let played = false
+
 const release = () => document.documentElement.classList.remove('is-intro')
 const releaseHead = () => document.documentElement.classList.remove('is-intro-head')
 
 export default function IntroOverlay() {
-  const [gone, setGone] = useState(!shouldRun)
+  const [gone, setGone] = useState(!shouldRun || played)
   const stageRef = useRef<HTMLDivElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
   const sweepRef = useRef<HTMLDivElement>(null)
@@ -201,7 +207,7 @@ export default function IntroOverlay() {
   const titleRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!shouldRun) {
+    if (!shouldRun || played) {
       release()
       releaseHead()
       return
@@ -511,6 +517,7 @@ export default function IntroOverlay() {
         if (t < T.flyEnd) {
           raf = requestAnimationFrame(frame)
         } else {
+          played = true
           release()
           releaseHead()
           setGone(true)
