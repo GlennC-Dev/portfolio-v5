@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowUpRight, LinkedinLogo } from '@/components/slab'
+import { ArrowLeft, ArrowUpRight, CaretDown, LinkedinLogo } from '@/components/slab'
 import ThemeGlyph from '@/components/ThemeGlyph'
 import ContactForm from '@/components/ContactForm'
 import { getTheme, toggleTheme, type Theme } from '@/lib/theme'
 import { profile } from '@/data/profile'
 import { CAPABILITIES } from '@/data/capabilities'
-import { mainExperience } from '@/data/experience'
+import { mainExperience, hiddenExperience } from '@/data/experience'
 import { CERTIFICATIONS } from '@/data/certifications'
 import { QUICK_PROJECTS } from '@/data/quick'
 
@@ -19,6 +19,18 @@ export default function Quick() {
   const [theme, setTheme] = useState<Theme>('light')
   useEffect(() => setTheme(getTheme()), [])
   const linkedin = profile.socials.find((s) => s.label.startsWith('LinkedIn'))
+  // Career history: two roles up front, the whole history on request.
+  const [allRoles, setAllRoles] = useState(false)
+  const expRef = useRef<HTMLElement>(null)
+  const toggleRoles = () => {
+    const next = !allRoles
+    setAllRoles(next)
+    // Collapsing from far down the list would strand the reader; bring the heading back.
+    if (!next && expRef.current && expRef.current.getBoundingClientRect().top < 0) {
+      expRef.current.scrollIntoView({ block: 'start' })
+    }
+  }
+  const roles = allRoles ? [...mainExperience, ...hiddenExperience] : mainExperience
 
   return (
     <div className="quick" id="top">
@@ -108,27 +120,36 @@ export default function Quick() {
           </ul>
         </section>
 
-        <section className="quick__sec" id="experience" aria-labelledby="q-exp">
-          <div className="quick__h-row">
-            <h2 className="quick__h" id="q-exp">Experience</h2>
-            <Link to="/services#experience-title" className="quick__more">Full history <ArrowUpRight size={14} weight="bold" aria-hidden="true" /></Link>
-          </div>
+        <section className="quick__sec" id="experience" aria-labelledby="q-exp" ref={expRef}>
+          <h2 className="quick__h" id="q-exp">Experience</h2>
           <div className="quick__exp">
-            {mainExperience.map((e) => (
-              <article key={e.role + e.period} className="quick__card quick__job">
+            {roles.map((e, i) => (
+              <article
+                key={e.role + e.period}
+                className={`quick__card quick__job${i >= mainExperience.length ? ' is-earlier' : ''}`}
+              >
                 <div className="quick__job-head">
                   <h3>{e.role}</h3>
                   <span>{e.period}</span>
                 </div>
                 <div className="quick__job-co">{e.company}</div>
                 <ul>
-                  {e.bullets?.slice(0, 3).map((b, i) => (
+                  {(allRoles ? e.bullets : e.bullets?.slice(0, 3))?.map((b, i) => (
                     <li key={i} dangerouslySetInnerHTML={{ __html: b }} />
                   ))}
                 </ul>
               </article>
             ))}
           </div>
+          <button
+            type="button"
+            className="quick__expand"
+            aria-expanded={allRoles}
+            onClick={toggleRoles}
+          >
+            {allRoles ? 'Show less' : 'Show full career history'}
+            <CaretDown size={14} weight="bold" aria-hidden="true" />
+          </button>
         </section>
 
         <section className="quick__sec" id="credentials" aria-labelledby="q-cred">
