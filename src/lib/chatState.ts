@@ -1,3 +1,4 @@
+// UNUSED-MARK: live chat removed from the site (Dec 2026). Delete in the next sweep.
 import { useSyncExternalStore } from 'react'
 
 /**

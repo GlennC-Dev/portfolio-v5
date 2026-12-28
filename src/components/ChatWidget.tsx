@@ -1,3 +1,4 @@
+// UNUSED-MARK: live chat removed from the site (Dec 2026). Delete in the next sweep.
 import { useEffect, useRef, useState } from 'react'
 import { ChatCircleDots, X, PaperPlaneRight } from '@/components/slab'
 import { profile } from '@/data/profile'

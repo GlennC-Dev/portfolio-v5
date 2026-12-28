@@ -1,3 +1,4 @@
+// UNUSED-MARK: live chat removed from the site (Dec 2026). Delete in the next sweep.
 // ─────────────────────────────────────────────────────────────
 // Chat session ID helper
 // Generates and persists a per-visitor session ID in localStorage

@@ -82,6 +82,7 @@
     cursor: pointer;
   }
   .tabbar__fab-btn[aria-expanded='true'] .tabbar__fab { transform: rotate(135deg); }
+  /* UNUSED-MARK: pop-out was for the removed chathead */
   .tabbar__popout {
     position: absolute;
     bottom: calc(100% + 14px);

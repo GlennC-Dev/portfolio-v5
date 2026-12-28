@@ -1,3 +1,4 @@
+// UNUSED-MARK: live chat removed from the site (Dec 2026). Delete in the next sweep.
 /**
  * Chat -> n8n. Same workflow v4 used: POST { sessionId, message, history }
  * and read the reply out of whatever JSON shape the agent returns.
