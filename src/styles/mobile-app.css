@@ -168,7 +168,6 @@
     line-height: 1.1;
     color: var(--navy);
   }
-  .hprofile__verified { color: var(--verified); }
   .hprofile__handle {
     font-size: 12.5px;
     color: var(--muted);

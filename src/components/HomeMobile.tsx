@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { SealCheck, ArrowUpRight, Play, Coffee, Briefcase, Medal } from '@/components/slab'
+import { ArrowUpRight, Play, Coffee, Briefcase, Medal } from '@/components/slab'
 import { profile } from '@/data/profile'
 import { isHiddenView } from '@/data/hiddenViews'
 import { mainExperience, hiddenExperience } from '@/data/experience'
@@ -23,7 +23,6 @@ export function HomeProfile() {
       <div className="hprofile__who">
         <span className="hprofile__name">
           {profile.name}
-          <SealCheck size={16} weight="fill" className="hprofile__verified" aria-label={profile.verifiedLabel} />
         </span>
         <span className="hprofile__handle">
           {profile.role}

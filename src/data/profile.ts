@@ -26,8 +26,6 @@ export type Profile = {
   role: string
   /** Square image. An SVG, WebP or PNG with a transparent background looks best. */
   avatarSrc: string
-  /** Tooltip / screen-reader label on the verified tick next to your name. */
-  verifiedLabel: string
   location: string
   /** Three short proof facts shown on phones under the Home lede. */
   stats: Stat[]
@@ -45,7 +43,6 @@ export const profile: Profile = {
   firstName: 'Glenn',
   role: 'Data and Automation',
   avatarSrc: '/site-photos/avatar.png',
-  verifiedLabel: 'PLACEHOLDER - what the tick means (e.g. a certification)',
   location: 'Manila, Philippines (GMT+8)',
   stats: [
     { value: '12 Yrs', label: 'In Ops' },

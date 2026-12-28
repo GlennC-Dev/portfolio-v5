@@ -72,7 +72,6 @@
   }
   /* Platform signal, not brand furniture: this one stays Facebook blue in
      both themes rather than following --orange. */
-  .rail__name svg { color: var(--verified); flex-shrink: 0; }
 
   .rail__handle {
     margin-top: 5px;
