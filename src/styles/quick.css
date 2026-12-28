@@ -144,11 +144,13 @@ html:has(.quick) { scroll-behavior: smooth; scroll-padding-top: 76px; }
 
 @media (max-width: 900px) {
   .quick__do { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .quick__exp, .quick__contact { grid-template-columns: minmax(0, 1fr); }
+  .quick__exp { grid-template-columns: minmax(0, 1fr); }
   .quick__certs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
   .quick__nav { display: none; }
+  /* Tablet keeps the side-by-side contact; only phones stack it. */
+  .quick__contact { grid-template-columns: minmax(0, 1fr); }
   .quick__hero { grid-template-columns: minmax(0, 1fr); }
   .quick__portrait { display: none; }  /* phones: the headline leads; the photo stays on tablet and desktop */
   .quick__work { grid-template-columns: minmax(0, 1fr); }

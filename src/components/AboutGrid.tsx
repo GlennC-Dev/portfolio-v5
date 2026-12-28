@@ -75,8 +75,8 @@ export default function AboutGrid() {
       <div className="home__glass agrid__glass">
         <div className="agrid__copy">
           <p className="agrid__lead">
-            I came up through the phones.
-            <span> That's where I learned that bad data costs more than no data. Everything I've built since has been an attempt to fix that.</span>
+            I learned that bad data costs more than no data.
+            <span> Everything I've built since has been an attempt to fix that.</span>
           </p>
 
           <p className="agrid__note">
