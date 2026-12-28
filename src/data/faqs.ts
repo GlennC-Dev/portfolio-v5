@@ -9,7 +9,7 @@ export type QA = { q: string; a: string }
 export const FAQS: QA[] = [
   {
     q: 'What do you do?',
-    a: 'I look into messy pipelines, visualize per the requirements, and automate as needed or if opportunity presents.',
+    a: "I find what's actually broken in a process, map it, build the fix, and automate it where it's worth it. Mostly reporting, dashboards and workflow automation.",
   },
   {
     q: 'How fast can you start?',
@@ -17,14 +17,14 @@ export const FAQS: QA[] = [
   },
   {
     q: 'How much do you charge?',
-    a: 'Project pricing depends on scope and complexity. Happy to put together a custom quote once we book a call and scope out your goals.',
+    a: "Depends on scope. I quote after one call, so the price isn't a guess.",
   },
   {
-    q: 'Where are you based?',
-    a: "I'm based in Manila, Philippines (GMT+8).",
+    q: 'Are you open to full-time roles?',
+    a: "Yes, for the right team. If the role is data, reporting or automation, write to me. I'm in Manila (GMT+8).",
   },
   {
     q: 'What happens after I write?',
-    a: "I'll review your message within 24-48 hours, schedule a quick discovery call to map out your workflow, and send over a clear scope and quote before we kick off.",
+    a: "I reply within 24-48 hours. If it looks like a fit, we book a call, then I send a scope and a price before any work starts.",
   },
 ]

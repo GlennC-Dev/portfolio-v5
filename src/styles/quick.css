@@ -136,7 +136,7 @@ html:has(.quick) { scroll-behavior: smooth; scroll-padding-top: 76px; }
 .quick__foot a { color: inherit; }
 
 /* Entry points */
-.rail__link--quick { margin-top: 10px; border-top: 1px solid var(--line); border-radius: 0; padding-top: 2px; height: clamp(52px, 6.4vh, 60px); }
+a.rail__link.rail__link--quick { margin-top: 10px; border-top: 1px solid var(--line); border-radius: 0; padding-top: 2px; height: clamp(52px, 6.4vh, 60px); }
 .hquick { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; color: var(--navy); text-decoration: none; }
 .hquick > span { display: flex; flex-direction: column; gap: 1px; }
 .hquick strong { font-size: 15px; }
