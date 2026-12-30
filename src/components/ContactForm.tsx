@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { PaperPlaneTilt, CheckCircle, WarningCircle, ArrowUpRight } from '@/components/slab'
-import { readLead, submitLead, SubmitError, MAX_NAME, MAX_EMAIL, MAX_MESSAGE, type SubmitResult } from '@/lib/contact'
+import { readLead, submitLead, SubmitError, MAX_NAME, MAX_EMAIL, MAX_MESSAGE, type FieldErrors, type SubmitResult } from '@/lib/contact'
 
 /**
  * ContactForm - the form itself (and its sent state), shared by the Contact
@@ -22,14 +22,20 @@ export default function ContactForm() {
   // Bumped on every failed submit so the shake replays even if the same
   // error is already showing.
   const [shake, setShake] = useState(0)
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+  const shownAt = useRef(Date.now())
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const lead = readLead(new FormData(e.currentTarget))
-    if (!lead) {
-      setStatus({ kind: 'error', note: 'Add your name, a real email, and a short note.' })
+    if (status.kind === 'sending') return
+    const read = readLead(new FormData(e.currentTarget), Date.now() - shownAt.current)
+    if ('errors' in read) {
+      setFieldErrors(read.errors)
+      setStatus({ kind: 'error', note: 'Check the highlighted fields.' })
       setShake((n) => n + 1)
       return
     }
+    const lead = read.lead
+    setFieldErrors({})
     setStatus({ kind: 'sending' })
     try {
       const [result] = await Promise.all([submitLead(lead), wait(FLIGHT_MS)])
@@ -51,10 +57,10 @@ export default function ContactForm() {
             <CheckCircle size={30} weight="fill" />
           </span>
           <h2 className="cgrid__done-title">
-            {status.via === 'webhook' ? 'Got it.' : 'Your mail app has it.'}
+            {status.via === 'form' ? 'Got it.' : 'Your mail app has it.'}
           </h2>
           <p className="cgrid__done-body">
-            {status.via === 'webhook'
+            {status.via === 'form'
               ? 'It is in my inbox and on my phone. You will hear back within 24-48 hours.'
               : 'The message is laid out and addressed. Press send there and you will hear back within 24-48 hours.'}
           </p>
@@ -77,22 +83,25 @@ export default function ContactForm() {
           />
           <label className="cgrid__field">
             <span className="cgrid__label">Your Name</span>
-            <input type="text" name="name" autoComplete="name" required maxLength={MAX_NAME} placeholder="Your name" />
+            <input type="text" name="name" autoComplete="name" maxLength={MAX_NAME} placeholder="Your name" aria-invalid={!!fieldErrors.name} />
+            {fieldErrors.name && <span className="cgrid__fielderr" role="alert">{fieldErrors.name}</span>}
           </label>
 
           <label className="cgrid__field">
             <span className="cgrid__label">Email</span>
-            <input type="email" name="email" autoComplete="email" required maxLength={MAX_EMAIL} placeholder="you@yourbusiness.com" />
+            <input type="email" name="email" autoComplete="email" maxLength={MAX_EMAIL} placeholder="you@yourbusiness.com" aria-invalid={!!fieldErrors.email} />
+            {fieldErrors.email && <span className="cgrid__fielderr" role="alert">{fieldErrors.email}</span>}
           </label>
 
           <label className="cgrid__field cgrid__field--grow">
             <span className="cgrid__label">Tell Me More About Your Business</span>
             <textarea
               name="message"
-              required
               maxLength={MAX_MESSAGE}
               placeholder="What is the bottleneck? Where do leads stop? What are you running it on?"
+              aria-invalid={!!fieldErrors.message}
             />
+            {fieldErrors.message && <span className="cgrid__fielderr" role="alert">{fieldErrors.message}</span>}
           </label>
 
           <div className="cgrid__actions">

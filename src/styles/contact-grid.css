@@ -415,3 +415,11 @@
   .cgrid__label, .cgrid__step-index { font-size: 12px; }
   .cgrid__hint { font-size: 12.5px; }
 }
+
+/* Per-field error under an input, and the red edge on the input itself. */
+.cgrid__fielderr { font-size: 12.5px; line-height: 1.3; color: #C62828; }
+[data-theme='dark'] .cgrid__fielderr { color: #FF8A80; }
+.cgrid__field input[aria-invalid='true'],
+.cgrid__field textarea[aria-invalid='true'] { border-color: #C62828; }
+[data-theme='dark'] .cgrid__field input[aria-invalid='true'],
+[data-theme='dark'] .cgrid__field textarea[aria-invalid='true'] { border-color: #FF8A80; }

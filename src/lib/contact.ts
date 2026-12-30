@@ -1,25 +1,35 @@
 /**
  * Contact submission.
  *
- * Out of the box there is no backend: submitLead() opens the visitor's mail
- * client with a message addressed to RECIPIENT below.
+ * The form posts to a Google Form (FORM_URL below). Its linked Sheet runs an
+ * Apps Script onFormSubmit that re-checks the fields and emails the owner.
+ * The browser cannot read Google's answer (cross-origin), so success means
+ * "sent", not "confirmed". Everything a browser can catch is caught here
+ * first: field errors, short messages, bots, double sends, offline, timeout.
  *
- * To wire a real backend (Formspree, a serverless function, a webhook...):
- *   1. Set VITE_CONTACT_ENDPOINT in .env.production to the URL that accepts
- *      a JSON POST of the Lead type below.
- *   2. Have it answer 2xx on success, or a non-2xx with { "error": "..." }
- *      and that sentence is shown to the visitor as-is.
- * With the variable unset the mail client path below is used instead.
+ * With FORM_URL empty the visitor's mail client opens instead (RECIPIENT).
  */
 
-export const ENDPOINT: string = import.meta.env.VITE_CONTACT_ENDPOINT ?? ''
-/** Only used by the mail-client fallback below; never shown on a page. Set
- *  VITE_CONTACT_ENDPOINT and this stops being used. */
+/** The Form's /formResponse URL and its field ids (from the pre-filled link).
+ *  These are public identifiers, not secrets. Re-check them if the Form's
+ *  questions are ever deleted or re-created. */
+export const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSf_ch_WTOTgY0tgwxkTwn-13J6pF8NM3ffFeJGOdjNV_svNIw/formResponse'
+const FORM_FIELDS = {
+  name: 'entry.1462382948',
+  email: 'entry.1116187706',
+  message: 'entry.1632985929',
+} as const
+/** Only used by the mail-client fallback below; never shown on a page. */
 export const RECIPIENT = 'glenn.charifa@gmail.com'
 
 export const MAX_NAME = 80
 export const MAX_EMAIL = 254
 export const MAX_MESSAGE = 5000
+export const MIN_MESSAGE = 10
+const MIN_FILL_MS = 2000
+const COOLDOWN_MS = 30_000
+const TIMEOUT_MS = 10_000
+const COOLDOWN_KEY = 'contact-last-sent'
 
 // Built from \u escapes so the source stays pure ASCII.
 // Control chars U+0000-U+001F and U+007F; when newlines are allowed, tab,
@@ -39,43 +49,76 @@ export type Lead = {
   name: string
   email: string
   message: string
-  /** Honeypot. Empty for a person; your backend should drop anything else. */
+  /** Honeypot. Empty for a person. */
   website: string
+  /** Milliseconds between the form appearing and Send. */
+  fillMs: number
 }
 
-export type SubmitResult = { via: 'webhook' } | { via: 'mailto' }
+export type FieldErrors = Partial<Record<'name' | 'email' | 'message', string>>
 
-/** Read, trim, cap and sanitise the four fields. Returns null if a required
- *  field is missing or the email does not look like one. */
-export function readLead(data: FormData): Lead | null {
+export type SubmitResult = { via: 'form' } | { via: 'mailto' }
+
+/** Read, trim, cap and sanitise the fields. Returns the lead, or an error per
+ *  field that is missing or wrong. */
+export function readLead(data: FormData, fillMs: number): { lead: Lead } | { errors: FieldErrors } {
   const name = sanitize(String(data.get('name') ?? '').trim()).slice(0, MAX_NAME)
   const email = sanitize(String(data.get('email') ?? '').trim()).slice(0, MAX_EMAIL)
   const message = sanitize(String(data.get('message') ?? '').trim(), true).slice(0, MAX_MESSAGE)
-  if (!name || !email || !message || !EMAIL_RE.test(email)) return null
-  const website = String(data.get('website') ?? '')
-  return { name, email, message, website }
+  const errors: FieldErrors = {}
+  if (!name) errors.name = 'Add your name.'
+  if (!email) errors.email = 'Add your email.'
+  else if (!EMAIL_RE.test(email)) errors.email = 'That email does not look right.'
+  if (!message) errors.message = 'Add a short note.'
+  else if (message.length < MIN_MESSAGE) errors.message = `A little more, please (${MIN_MESSAGE} characters at least).`
+  if (Object.keys(errors).length) return { errors }
+  return { lead: { name, email, message, website: String(data.get('website') ?? ''), fillMs } }
 }
 
 export class SubmitError extends Error {}
 
+function lastSent(): number {
+  try { return Number(sessionStorage.getItem(COOLDOWN_KEY)) || 0 } catch { return 0 }
+}
+
 export async function submitLead(lead: Lead): Promise<SubmitResult> {
-  if (ENDPOINT) {
-    const res = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(lead),
-    })
-    if (!res.ok) {
-      const body = await res.json().catch(() => null)
-      throw new SubmitError(body?.error || `The server answered ${res.status}.`)
+  // Bots: a filled honeypot, or a form "filled" faster than a person can.
+  // Answer as if it worked and send nothing, so they learn nothing.
+  if (lead.website || lead.fillMs < MIN_FILL_MS) return { via: 'form' }
+
+  if (Date.now() - lastSent() < COOLDOWN_MS) {
+    throw new SubmitError('You just sent one. Give it a moment before sending another.')
+  }
+
+  if (FORM_URL) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new SubmitError('You look offline. Check your connection and try again.')
     }
-    return { via: 'webhook' }
+    const body = new URLSearchParams({
+      [FORM_FIELDS.name]: lead.name,
+      [FORM_FIELDS.email]: lead.email,
+      [FORM_FIELDS.message]: lead.message,
+    })
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
+    try {
+      // no-cors: Google sends no CORS headers, so the answer is opaque. A
+      // resolved fetch means the request left; a throw means it did not.
+      await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body, signal: ctrl.signal })
+    } catch (err) {
+      if (ctrl.signal.aborted) throw new SubmitError('That took too long. Try again, or message me on LinkedIn.')
+      throw err
+    } finally {
+      clearTimeout(timer)
+    }
+    try { sessionStorage.setItem(COOLDOWN_KEY, String(Date.now())) } catch { /* private mode */ }
+    return { via: 'form' }
   }
 
   const subject = `Project inquiry from ${lead.name}`
-  const body = [`Name: ${lead.name}`, `Email: ${lead.email}`, '', lead.message].join('\n')
+  const mail = [`Name: ${lead.name}`, `Email: ${lead.email}`, '', lead.message].join('\n')
   // encodeURIComponent on every value blocks header injection (CR/LF) and
   // parameter smuggling via & or ?.
-  window.location.href = `mailto:${encodeURIComponent(RECIPIENT)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  window.location.href = `mailto:${encodeURIComponent(RECIPIENT)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mail)}`
   return { via: 'mailto' }
 }
