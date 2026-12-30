@@ -5152,12 +5152,12 @@ img.about__stat-badge {
   max-width: 760px;
   margin: 0 auto;
   background: var(--white);
-  border: 1px solid rgba(11, 30, 63, 0.08);
+  border: 1px solid color-mix(in srgb, var(--navy) 8%, transparent);
   border-radius: 18px;
   padding: clamp(32px, 5vw, 56px) clamp(28px, 5vw, 64px);
   box-shadow:
-    0 1px 0 rgba(11, 30, 63, 0.04),
-    0 24px 48px -28px rgba(11, 30, 63, 0.16);
+    0 1px 0 color-mix(in srgb, var(--navy) 4%, transparent),
+    0 24px 48px -28px color-mix(in srgb, var(--navy) 16%, transparent);
 }
 
 /* Back-to-home button */
@@ -5168,7 +5168,7 @@ img.about__stat-badge {
   padding: 8px 14px 8px 12px;
   margin-bottom: 32px;
   background: transparent;
-  border: 1px solid rgba(11, 30, 63, 0.12);
+  border: 1px solid color-mix(in srgb, var(--navy) 12%, transparent);
   border-radius: var(--radius-pill);
   color: var(--navy);
   font-family: var(--font-display);
@@ -5184,8 +5184,8 @@ img.about__stat-badge {
 }
 .legal-page__back svg { color: var(--orange); transition: transform 200ms var(--ease-out); }
 .legal-page__back:hover {
-  background: rgba(11, 30, 63, 0.04);
-  border-color: rgba(255, 122, 26, 0.4);
+  background: color-mix(in srgb, var(--navy) 4%, transparent);
+  border-color: color-mix(in srgb, var(--orange) 40%, transparent);
   gap: 12px;
 }
 .legal-page__back:hover svg { transform: translateX(-2px); }
@@ -5199,7 +5199,7 @@ img.about__stat-badge {
   font-family: var(--font-display);
   font-size: clamp(36px, 4.5vw, 48px);
   font-weight: 700;
-  color: var(--navy-ink);
+  color: var(--navy);
   margin: 0 0 8px;
   letter-spacing: -0.025em;
   line-height: 1.05;
@@ -5222,11 +5222,11 @@ img.about__stat-badge {
   font-family: var(--font-display);
   font-size: clamp(20px, 2.2vw, 24px);
   font-weight: 700;
-  color: var(--navy-ink);
+  color: var(--navy);
   letter-spacing: -0.015em;
   margin: 36px 0 12px;
   padding-top: 24px;
-  border-top: 1px solid rgba(11, 30, 63, 0.08);
+  border-top: 1px solid color-mix(in srgb, var(--navy) 8%, transparent);
   line-height: 1.2;
 }
 .legal-page__body h2:first-child {
@@ -5245,7 +5245,7 @@ img.about__stat-badge {
 }
 .legal-page__body p {
   font-size: 15px;
-  color: rgba(11, 30, 63, 0.78);
+  color: color-mix(in srgb, var(--navy) 78%, transparent);
   line-height: 1.65;
   margin: 0 0 14px;
 }
@@ -5255,7 +5255,7 @@ img.about__stat-badge {
 .legal-page__body ul {
   margin: 0 0 16px;
   padding: 0 0 0 22px;
-  color: rgba(11, 30, 63, 0.78);
+  color: color-mix(in srgb, var(--navy) 78%, transparent);
 }
 .legal-page__body ul li {
   font-size: 15px;
@@ -5266,22 +5266,22 @@ img.about__stat-badge {
   color: var(--orange);
 }
 .legal-page__body strong {
-  color: var(--navy-ink);
+  color: var(--navy);
   font-weight: 700;
 }
 .legal-page__body code {
   font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
   font-size: 13px;
   padding: 2px 6px;
-  background: rgba(255, 122, 26, 0.08);
-  border: 1px solid rgba(255, 122, 26, 0.2);
+  background: color-mix(in srgb, var(--orange) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--orange) 20%, transparent);
   border-radius: 5px;
-  color: var(--navy-ink);
+  color: var(--navy);
 }
 .legal-page__body a {
   color: var(--orange-ink);
   text-decoration: none;
-  border-bottom: 1px solid rgba(255, 122, 26, 0.4);
+  border-bottom: 1px solid color-mix(in srgb, var(--orange) 40%, transparent);
   padding-bottom: 1px;
   transition: border-color 200ms var(--ease-out), color 200ms var(--ease-out);
 }

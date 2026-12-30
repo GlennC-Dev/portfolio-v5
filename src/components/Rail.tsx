@@ -114,6 +114,10 @@ export default function Rail() {
           &copy; {new Date().getFullYear()}
           <br />
           {profile.name}. All rights reserved.
+          <br />
+          <Link to="/privacy" className="rail__legal">Privacy</Link>
+          {' · '}
+          <Link to="/terms" className="rail__legal">Terms</Link>
         </p>
       </div>
     </aside>
