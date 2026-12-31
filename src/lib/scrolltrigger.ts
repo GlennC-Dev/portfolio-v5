@@ -1,3 +1,4 @@
+// UNUSED-MARK: scroll helper left over from the removed smooth-scroll; nothing imports it. Delete in the sweep.
 import { SCROLLER_ID } from '@/hooks/useLenis'
 
 type ST = { defaults: (config: Record<string, unknown>) => unknown }

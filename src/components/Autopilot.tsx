@@ -1,3 +1,4 @@
+// UNUSED-MARK: live automation section, no longer rendered anywhere (Services uses the experience timeline). Delete in the sweep.
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin'

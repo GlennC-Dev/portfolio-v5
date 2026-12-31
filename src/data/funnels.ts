@@ -1,3 +1,4 @@
+// UNUSED-MARK: template funnels and sample sites, nothing imports this. Delete with FunnelModal.tsx and public/funnels, public/samples.
 export type FunnelTag = 'Lead Capture' | 'Booking' | 'Checkout' | 'Website'
 
 export type Funnel = {

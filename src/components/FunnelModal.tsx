@@ -1,3 +1,4 @@
+// UNUSED-MARK: template funnel pop-up, only used by data/funnels.ts. Delete with funnels.ts and public/funnels, public/samples.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from '@/components/slab'

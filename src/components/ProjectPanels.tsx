@@ -34,6 +34,7 @@ const WEB_APPS: { name: string; blurb: string; points: string[]; href?: string }
   },
 ]
 
+// UNUSED-MARK: only used by the shelved Web Apps tile in ProjectsGrid.tsx. Delete with it.
 export function WebAppsPanel() {
   return (
     <SectionWindow label="Web Apps">
